@@ -8,6 +8,12 @@ const PEERS = [...Array(81).keys()].map(i => [...Array(81).keys()].filter(j => j
   (Math.floor(j / 27) === Math.floor(i / 27) && Math.floor(j % 9 / 3) === Math.floor(i % 9 / 3))
 )))
 
+// The row, column and box of cell i, as 3 lists of 9 cells.
+function units (i) {
+  const r = Math.floor(i / 9), c = i % 9, box = Math.floor(r / 3) * 27 + Math.floor(c / 3) * 3
+  return [0, 1, 2].map(u => [...Array(9).keys()].map(k => [r * 9 + k, k * 9 + c, box + Math.floor(k / 3) * 9 + k % 3][u]))
+}
+
 function time (s) {
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
 }
@@ -20,6 +26,7 @@ function sudoku () {
     pencil: false,
     busy: false,
     history: [], // snapshots for undo, not saved
+    flash: [], // cells of a just completed row, column or box
 
     init () {
       Alpine.effect(() => store.set('sudoku', this.data))
@@ -79,6 +86,7 @@ function sudoku () {
         sel: i === this.sel,
         same: this.sel !== null && v[i] && v[i] === v[this.sel] && i !== this.sel,
         peer: this.sel !== null && PEERS[this.sel].includes(i),
+        flash: this.flash.includes(i),
         'box-r': i % 9 === 2 || i % 9 === 5,
         'box-b': Math.floor(i / 9) === 2 || Math.floor(i / 9) === 5
       }
@@ -97,6 +105,11 @@ function sudoku () {
       g.values[i] = g.values[i] === d ? 0 : d
       g.notes[i] = ''
       if (d) PEERS[i].forEach(j => { g.notes[j] = g.notes[j].replace(d, '') })
+      const done = units(i).filter(u => u.every(j => String(g.values[j]) === g.solution[j])).flat()
+      if (done.length) {
+        this.flash = done
+        setTimeout(() => { this.flash = [] }, 800)
+      }
       if (g.values.join('') === g.solution) this.solved()
     },
 

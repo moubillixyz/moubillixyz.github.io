@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://unpkg.com/alpinejs" defer></script>
   <style>
-    .grid9 { display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 1; border: 2px solid var(--dim); user-select: none; }
+    .grid9 { display: grid; grid: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr)); aspect-ratio: 1; border: 2px solid var(--dim); user-select: none; }
     .cell { position: relative; display: flex; align-items: center; justify-content: center; font: 300 min(6.5vw, 1.7rem) ui-sans-serif, system-ui, sans-serif; color: #999; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .cell.box-r { border-right: 2px solid var(--dim); }
     .cell.box-b { border-bottom: 2px solid var(--dim); }
@@ -20,6 +20,8 @@
     .cell.peer { background: #1b1b1b; }
     .cell.same { background: #2c2c2c; }
     .cell.sel { background: #444; }
+    .cell.flash { animation: flash .8s; }
+    @keyframes flash { from { background: #777; } }
     .cell.conflict { text-decoration: underline 2px; text-underline-offset: .15em; }
     .notes { position: absolute; inset: 0; display: grid; grid: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; padding: 0 1px 3px; font-size: min(3.6vw, 1rem); font-weight: 400; line-height: 1; color: #888; }
     .on { background: var(--fg); color: var(--bg); }
@@ -57,10 +59,10 @@
               <button class="px-0 text-xl" :class="{ 'dim': done(d), 'border-dashed': pencil }" x-text="d" x-on:click="input(d)"></button>
             </template>
           </div>
-          <div class="flex gap-2 mt-2">
-            <button class="flex-1" :class="{ on: pencil }" x-on:click="pencil = !pencil">✎ Crayon</button>
-            <button class="flex-1" x-on:click="input(0)">Effacer</button>
-            <button class="flex-1" :class="{ dim: !history.length }" x-on:click="undo()">↶ Annuler</button>
+          <div class="grid grid-cols-3 gap-2 mt-2">
+            <button class="px-1 whitespace-nowrap" :class="{ on: pencil }" x-on:click="pencil = !pencil">✎ Crayon</button>
+            <button class="px-1 whitespace-nowrap" x-on:click="input(0)">Effacer</button>
+            <button class="px-1 whitespace-nowrap" :class="{ dim: !history.length }" x-on:click="undo()">↶ Annuler</button>
           </div>
         </div>
       </div>
@@ -85,6 +87,8 @@
         </tr>
       </template>
     </table>
+
+    <p class="mt-8"><a href="https://www.sudokuwiki.org/Strategy_Families">Techniques de résolution</a> <span class="dim">(en anglais)</span></p>
   </main>
 </body>
 </html>

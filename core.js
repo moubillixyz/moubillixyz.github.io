@@ -38,6 +38,6 @@ const store = {
 
 // Pages using Alpine get $store.profile, saved on every change.
 document.addEventListener('alpine:init', () => {
-  Alpine.store('profile', store.get('profile', { name: '' }))
+  Alpine.store('profile', { name: '', sex: '', ...store.get('profile', {}) })
   Alpine.effect(() => store.set('profile', Alpine.store('profile')))
 })

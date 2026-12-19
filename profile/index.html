@@ -19,6 +19,10 @@
       <span class="dim">Prénom</span>
       <input type="text" x-model="$store.profile.name">
     </label>
+    <p class="flex gap-6">
+      <label><input type="radio" class="w-auto" value="m" x-model="$store.profile.sex"> Homme</label>
+      <label><input type="radio" class="w-auto" value="f" x-model="$store.profile.sex"> Femme</label>
+    </p>
 
     <h2>Données</h2>
     <p class="dim">Les données restent sur cet appareil. Sauvegarder pour les garder ou les transférer.</p>

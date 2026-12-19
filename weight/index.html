@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poids - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+<body x-data="weight()">
+  <main>
+    <a href="../" class="no-underline text-2xl">← Poids</a>
+
+    <form class="mt-4" x-on:submit.prevent="save()">
+      <div class="flex gap-4">
+        <label class="flex-1"><span class="dim">Date</span>
+          <input type="date" required x-model="form.date" :max="today()" x-on:change="edit(form.date)">
+        </label>
+        <label class="flex-1"><span class="dim">Poids (kg)</span>
+          <input type="number" step="0.1" min="0" inputmode="decimal" x-model="form.kg">
+        </label>
+      </div>
+      <details class="mt-4">
+        <summary class="dim">Tour de taille, tour de ventre</summary>
+        <div class="flex gap-4 mt-2">
+          <label class="flex-1"><span class="dim">Taille (cm)</span>
+            <input type="number" step="0.5" min="0" inputmode="decimal" x-model="form.waist">
+          </label>
+          <label class="flex-1"><span class="dim">Ventre (cm)</span>
+            <input type="number" step="0.5" min="0" inputmode="decimal" x-model="form.belly">
+          </label>
+        </div>
+        <p x-show="!$store.profile.sex">Pour estimer la masse grasse, indiquer homme ou femme dans le <a href="../profile/">profil</a>.</p>
+        <p class="dim text-sm">Ventre mesuré au nombril. Avec le poids, il donne une estimation de la masse grasse (formule de l'armée américaine, 2023).</p>
+      </details>
+      <div class="flex gap-4 mt-4">
+        <button class="flex-1" x-text="saved ? 'Enregistré ✓' : 'Enregistrer'"></button>
+        <button type="button" x-show="data.entries[form.date]" x-on:click="remove()">Supprimer</button>
+      </div>
+    </form>
+
+    <template x-if="chart">
+      <div>
+        <h2>12 dernières semaines</h2>
+        <p>Tendance : <span x-text="fmt(trend.at(-1)[1]) + ' kg'"></span></p>
+        <div class="flex gap-2">
+          <div class="flex flex-col justify-between text-sm dim text-right"><span x-text="chart.max"></span><span x-text="chart.min"></span></div>
+          <svg viewBox="-4 -4 308 128" class="flex-1">
+            <path :d="chart.dots" stroke="var(--dim)" stroke-width="4" stroke-linecap="round"></path>
+            <path :d="chart.line" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 3" fill="none"></path>
+            <path :d="chart.trend" stroke="var(--fg)" stroke-width="1.5" fill="none"></path>
+          </svg>
+        </div>
+        <div class="flex justify-between text-sm dim pl-10"><span x-text="chart.from"></span><span x-text="chart.to"></span></div>
+        <p class="text-sm dim">· pesées &nbsp; — tendance &nbsp; - - moyennes par semaine</p>
+      </div>
+    </template>
+
+    <h2 x-show="weeks.length">Moyennes par semaine</h2>
+    <table class="w-full">
+      <template x-for="w in weeks" :key="w.monday">
+        <tr class="border-b border-[var(--line)]">
+          <td class="py-1" x-text="'sem. du ' + fmtDate(w.monday)"></td>
+          <td class="text-right" x-text="fmt(w.mean) + ' kg'"></td>
+          <td class="text-right dim w-16" x-text="w.delta === null ? '' : fmt(w.delta, true)"></td>
+          <td class="text-right dim text-sm w-8" x-text="w.n + '×'"></td>
+        </tr>
+      </template>
+    </table>
+
+    <h2 x-show="dates.length">Historique</h2>
+    <table class="w-full">
+      <tr x-show="dates.length" class="dim text-sm"><td></td><td class="text-right">kg</td><td class="text-right">taille</td><td class="text-right">ventre</td><td class="text-right">gras</td></tr>
+      <template x-for="d in dates" :key="d">
+        <tr class="border-b border-[var(--line)] cursor-pointer" :class="{ 'font-bold': d === form.date }" x-on:click="edit(d); window.scrollTo(0, 0)">
+          <td class="py-1" x-text="fmtDate(d)"></td>
+          <td class="text-right" x-text="data.entries[d].kg ? fmt(data.entries[d].kg) : ''"></td>
+          <td class="text-right" x-text="data.entries[d].waist ? fmt(data.entries[d].waist) : ''"></td>
+          <td class="text-right" x-text="data.entries[d].belly ? fmt(data.entries[d].belly) : ''"></td>
+          <td class="text-right" x-text="fat(d) === null ? '' : Math.round(fat(d)) + ' %'"></td>
+        </tr>
+      </template>
+    </table>
+  </main>
+</body>
+</html>

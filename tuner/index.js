@@ -44,6 +44,7 @@ function tuner () {
       const buf = new Float32Array(analyser.fftSize)
       let last = 0
       this.on = true
+      navigator.wakeLock?.request('screen').catch(() => {}) // keep the screen on, released when the page is hidden
 
       const loop = () => {
         if (!this.on) return

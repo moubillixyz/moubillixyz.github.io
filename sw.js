@@ -3,7 +3,7 @@
 // refreshes the cache, so the app updates implicitly whenever the network is
 // available and keeps working with the last known version when it is not.
 
-const CACHE = 'moubillixyz-v4'
+const CACHE = 'moubillixyz-v5'
 
 // Files fetched at install time so the app works offline right after the first visit.
 const PRECACHE = [
@@ -21,9 +21,12 @@ const PRECACHE = [
   './weight/',
   './weight/index.js',
   './tuner/',
+  './tuner/index.js',
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4',
   'https://unpkg.com/alpinejs',
-  'https://cdn.jsdelivr.net/npm/qqwing@1.3.4/+esm'
+  'https://cdn.jsdelivr.net/npm/qqwing@1.3.4/+esm',
+  'https://cdn.jsdelivr.net/npm/pitchy@4/+esm',
+  'https://cdn.jsdelivr.net/npm/fft.js@4.0.4/+esm'
 ]
 
 self.addEventListener('install', (event) => {

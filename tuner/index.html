@@ -8,14 +8,49 @@
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="stylesheet" href="../core.css">
   <script src="../core.js"></script>
+  <script src="./index.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://unpkg.com/alpinejs" defer></script>
 </head>
-<body>
+<body x-data="tuner()">
   <main>
-    <a href="../" class="no-underline text-2xl">←</a>
-    <h1>Accordeur</h1>
-    <p class="dim">À venir.</p>
+    <a href="../" class="no-underline text-2xl">← Accordeur</a>
+
+    <div class="grid grid-cols-2 gap-2 mt-4">
+      <button :class="{ on: data.mode === 'guitar' }" x-on:click="data.mode = 'guitar'">Guitare</button>
+      <button :class="{ on: data.mode === 'notes' }" x-on:click="data.mode = 'notes'">Toutes notes</button>
+    </div>
+
+    <button x-show="!on" class="w-full mt-8" x-on:click="start()">Démarrer</button>
+    <p x-show="error" x-cloak x-text="error"></p>
+
+    <div x-show="on" x-cloak class="text-center mt-8" :class="{ dim: stale }">
+      <p class="text-7xl" :class="{ 'font-bold': inTune }">
+        <span x-text="midi === null ? '–' : NOTES[target % 12] + (data.mode === 'notes' ? octave(target) - 1 : '')"></span>
+        <span class="text-4xl dim" x-show="midi !== null" x-text="LETTERS[target % 12] + (data.mode === 'notes' ? octave(target) : '')"></span>
+      </p>
+      <p class="dim" x-text="midi === null ? 'Jouer une note' : (data.mode === 'guitar' ? 'corde ' + (6 - STRINGS.indexOf(target)) + ' · ' : '') + Math.round(hz) + ' Hz'"></p>
+
+      <div class="relative h-12 mt-6 border-b border-[var(--dim)]">
+        <div class="absolute left-1/2 h-full border-l border-[var(--dim)]"></div>
+        <div x-show="midi !== null" class="absolute h-full bg-[var(--fg)] -translate-x-1/2" :class="inTune ? 'w-2' : 'w-0.5'" :style="`left: ${Math.max(0, Math.min(100, 50 + cents))}%`"></div>
+      </div>
+      <div class="grid grid-cols-3 text-sm dim"><span class="text-left">−50</span><span>0 cent</span><span class="text-right">+50</span></div>
+      <p x-show="midi !== null" class="text-xl" x-text="inTune ? 'Juste' : (cents > 0 ? 'Trop haut' : 'Trop bas') + (data.mode === 'guitar' ? (cents > 0 ? ' : détendre' : ' : tendre') : '')"></p>
+    </div>
+
+    <template x-if="data.mode === 'guitar'">
+      <div>
+        <h2>Cordes : grave → aiguë</h2>
+        <div class="grid grid-cols-6 gap-1 text-center">
+          <template x-for="s in STRINGS">
+            <span class="py-1 border border-[var(--line)]" :class="{ on: on && midi !== null && target === s }">
+              <span x-text="NOTES[s % 12]"></span><br><span class="text-sm" x-text="LETTERS[s % 12]"></span>
+            </span>
+          </template>
+        </div>
+      </div>
+    </template>
   </main>
 </body>
 </html>

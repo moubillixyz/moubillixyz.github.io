@@ -24,7 +24,6 @@
     @keyframes flash { from { background: #777; } }
     .cell.conflict { text-decoration: underline 2px; text-underline-offset: .15em; }
     .notes { position: absolute; inset: 0; display: grid; grid: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; padding: 0 1px 3px; font-size: min(3.6vw, 1rem); font-weight: 400; line-height: 1; color: #888; }
-    .on { background: var(--fg); color: var(--bg); }
   </style>
 </head>
 <body x-data="sudoku()" x-on:keydown.window="key($event)">

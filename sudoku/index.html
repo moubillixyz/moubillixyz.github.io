@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sudoku - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <style>
+    .grid9 { display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 1; border: 2px solid var(--dim); user-select: none; }
+    .cell { position: relative; display: flex; align-items: center; justify-content: center; font: 300 min(6.5vw, 1.7rem) ui-sans-serif, system-ui, sans-serif; color: #999; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .cell.box-r { border-right: 2px solid var(--dim); }
+    .cell.box-b { border-bottom: 2px solid var(--dim); }
+    .cell.given { font: bold min(6.5vw, 1.7rem) ui-serif, Georgia, serif; color: #eee; }
+    .cell.peer { background: #1b1b1b; }
+    .cell.same { background: #2c2c2c; }
+    .cell.sel { background: #444; }
+    .cell.conflict { text-decoration: underline 2px; text-underline-offset: .15em; }
+    .notes { position: absolute; inset: 0; display: grid; grid: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; padding: 0 1px 3px; font-size: min(3.6vw, 1rem); font-weight: 400; line-height: 1; color: #888; }
+    .on { background: var(--fg); color: var(--bg); }
+  </style>
+</head>
+<body x-data="sudoku()" x-on:keydown.window="key($event)">
+  <main>
+    <div class="flex justify-between items-baseline mb-3">
+      <a href="../" class="no-underline text-2xl">← Sudoku</a>
+      <span class="dim" x-show="game" x-cloak x-text="game && LEVELS[game.level] + ' · ' + time(game.seconds)"></span>
+    </div>
+
+    <template x-if="game">
+      <div>
+        <div class="grid9">
+          <template x-for="i in 81">
+            <div class="cell" :class="cellClass(i - 1)" x-on:click="sel = i - 1">
+              <span x-text="game.values[i - 1] || ''"></span>
+              <div class="notes" x-show="!game.values[i - 1]">
+                <template x-for="d in 9"><span x-text="game.notes[i - 1].includes(d) ? d : ''"></span></template>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <div x-show="game.solved" class="text-center mt-6">
+          <p class="text-2xl">Résolu en <span x-text="time(game.seconds)"></span></p>
+          <p x-show="game.record">Nouveau record !</p>
+          <button class="mt-2" x-on:click="newGame(game.level)">Rejouer</button>
+        </div>
+
+        <div x-show="!game.solved">
+          <div class="grid grid-cols-9 gap-1 mt-4">
+            <template x-for="d in 9">
+              <button class="px-0 text-xl" :class="{ 'dim': done(d), 'border-dashed': pencil }" x-text="d" x-on:click="input(d)"></button>
+            </template>
+          </div>
+          <div class="flex gap-2 mt-2">
+            <button class="flex-1" :class="{ on: pencil }" x-on:click="pencil = !pencil">✎ Crayon</button>
+            <button class="flex-1" x-on:click="input(0)">Effacer</button>
+            <button class="flex-1" :class="{ dim: !history.length }" x-on:click="undo()">↶ Annuler</button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <h2>Nouvelle partie</h2>
+    <p x-show="busy" x-cloak class="dim">Génération…</p>
+    <div class="grid grid-cols-2 gap-2" x-show="!busy">
+      <template x-for="(name, level) in LEVELS">
+        <button x-text="name" x-on:click="newGame(+level)"></button>
+      </template>
+    </div>
+
+    <h2>Parties résolues</h2>
+    <table class="w-full">
+      <tr class="dim text-sm"><td></td><td class="text-right">nombre</td><td class="text-right">record</td></tr>
+      <template x-for="(name, level) in LEVELS">
+        <tr class="border-b border-[var(--line)]">
+          <td class="py-1" x-text="name"></td>
+          <td class="text-right" x-text="data.stats[level]?.solved || 0"></td>
+          <td class="text-right dim" x-text="data.stats[level] ? time(data.stats[level].best) : '–'"></td>
+        </tr>
+      </template>
+    </table>
+  </main>
+</body>
+</html>

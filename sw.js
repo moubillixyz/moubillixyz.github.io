@@ -3,7 +3,7 @@
 // refreshes the cache, so the app updates implicitly whenever the network is
 // available and keeps working with the last known version when it is not.
 
-const CACHE = 'moubillixyz-v1'
+const CACHE = 'moubillixyz-v2'
 
 // Files fetched at install time so the app works offline right after the first visit.
 const PRECACHE = [
@@ -13,8 +13,9 @@ const PRECACHE = [
   './favicon.ico',
   './icon-192x192.png',
   './icon-512x512.png',
+  './core.css',
+  './core.js',
   './profile/',
-  './profile/index.js',
   './tuner/',
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4',
   'https://unpkg.com/alpinejs'

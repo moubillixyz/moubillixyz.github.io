@@ -1,30 +1,28 @@
-<html>
-	<head>
-		<title>Moubillixyz - App</title>
-		<link rel="manifest" href="manifest.json" />
-		<link rel="icon" href="favicon.ico" sizes="any" />
-		<link rel="apple-touch-icon" href="icon-192x192.png" />
-		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-		<script src="https://unpkg.com/alpinejs" defer></script>
-    <script src="./profile/index.js"></script>
-		<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js')</script>
-	</head>
-	<body class="bg-black text-white text-center">
-		<h1 class="text-6xl my-8">Moubillixyz - App</h1>
-		<p class="text-xl my-8" x-data>
-			Wesh <span x-text="$store.profile.data.name">
-		</p>
-		<h2 class="text-4xl my-6">Parameters</h2>
-		<ul>
-			<li>
-				<a href="./profile/">Profile</a>
-			</li>
-		<ul>
-		<h2 class="text-4xl my-6">Fonctionnalités</h2>
-		<ul>
-			<li>
-				<a href="./tuner/">Tuner</a>
-			</li>
-		<ul>
-	</body>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moubillixyz</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <link rel="stylesheet" href="core.css">
+  <script src="core.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+<body>
+  <main x-data>
+    <h1>Moubillixyz</h1>
+    <p x-show="$store.profile.name" x-cloak>Wesh <span x-text="$store.profile.name"></span></p>
+    <nav>
+      <a href="tuner/">Accordeur</a>
+    </nav>
+    <h2>Réglages</h2>
+    <nav>
+      <a href="profile/">Profil</a>
+    </nav>
+  </main>
+</body>
 </html>

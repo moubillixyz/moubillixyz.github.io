@@ -1,20 +1,34 @@
-<html>
-	<head>
-		<title>Moubillixyz - Profile</title>
-		<link rel="manifest" href="../manifest.json" />
-		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="https://unpkg.com/alpinejs" defer></script>
-    <script src="./index.js"></script>
-		<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js')</script>
-	</head>
-	<body class="bg-black text-white" x-cloak x-data >
-		<h1 class="text-4xl text-center my-8">Profile</h1>
-		<p>
-			Hello <span x-text="$store.profile.data.name"></span> !
-		</p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+<body>
+  <main x-data>
+    <a href="../" class="no-underline text-2xl">←</a>
+    <h1>Profil</h1>
+    <label class="block">
+      <span class="dim">Prénom</span>
+      <input type="text" x-model="$store.profile.name">
+    </label>
 
-    name: <input label="name" type="text" x-model="$store.profile.data.name">
-
-    <button x-on:click="$store.profile.save()">Save</button>
-	</body>
+    <h2>Données</h2>
+    <p class="dim">Les données restent sur cet appareil. Sauvegarder pour les garder ou les transférer.</p>
+    <div class="flex gap-4">
+      <button x-on:click="store.download()">Sauvegarder</button>
+      <label class="button">
+        Restaurer
+        <input type="file" accept=".json,application/json" hidden x-on:change="store.restore($event.target.files[0])">
+      </label>
+    </div>
+  </main>
+</body>
 </html>

@@ -6,6 +6,9 @@ const FILES = 'abcdefgh'
 // The chess.js game lives outside Alpine: its private fields don't work through Alpine's reactive proxy.
 let game
 
+// 'e7e8q' -> { from: 'e7', to: 'e8', promotion: 'q' }
+function uci (m) { return { from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] } }
+
 async function loadChess () { return (await import(CHESS)).Chess }
 
 // Image of a piece, e.g. piece('w', 'n') -> .../pieces/wN.svg

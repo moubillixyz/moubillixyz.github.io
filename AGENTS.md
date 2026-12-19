@@ -20,7 +20,7 @@ Family app (PWA) and a playground for children learning to code. Code must stay 
 ## New page
 
 - Folder with an `index.html`, head copied from `tuner/index.html`.
-- Link on the home page.
+- Link on the home page. A sub-page (e.g. `chess/puzzles/`) is linked only from its parent page.
 - Files added to `PRECACHE` in `sw.js`, and `CACHE` version bumped.
 
 ## Agents

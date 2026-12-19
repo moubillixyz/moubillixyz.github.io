@@ -3,7 +3,7 @@
 // refreshes the cache, so the app updates implicitly whenever the network is
 // available and keeps working with the last known version when it is not.
 
-const CACHE = 'moubillixyz-v6'
+const CACHE = 'moubillixyz-v9'
 
 // Files fetched at install time so the app works offline right after the first visit.
 const PRECACHE = [
@@ -18,6 +18,12 @@ const PRECACHE = [
   './profile/',
   './chess/',
   './chess/index.js',
+  './chess/board.js',
+  './chess/board.css',
+  ...['w', 'b'].flatMap(c => [...'KQRBNP'].map(p => `./chess/pieces/${c}${p}.svg`)),
+  './chess/puzzles/',
+  './chess/puzzles/index.js',
+  './chess/puzzles/puzzles.json',
   './sudoku/',
   './sudoku/index.js',
   './weight/',

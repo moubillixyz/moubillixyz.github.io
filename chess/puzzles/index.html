@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problèmes d'échecs - Moubillixyz</title>
+  <link rel="manifest" href="../../manifest.json">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../../core.css">
+  <script src="../../core.js"></script>
+  <script src="../board.js"></script>
+  <script src="index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <link rel="stylesheet" href="../board.css">
+</head>
+<body x-data="puzzles()">
+  <main>
+    <div class="flex justify-between items-baseline mb-3">
+      <a href="../" class="no-underline text-2xl">← Problèmes</a>
+      <span class="dim" x-text="'Niveau ' + data.rating"></span>
+    </div>
+    <p class="text-center" x-text="{
+      wait: p ? 'Les ' + (flip ? 'Blancs' : 'Noirs') + ' jouent…' : 'Chargement…',
+      play: 'Trouvez le meilleur coup pour les ' + you,
+      wrong: 'Non, essayez encore',
+      solved: delta > 0 ? 'Bravo ! +' + delta : 'Résolu'
+    }[state]"></p>
+
+    <div class="board">
+      <template x-for="(sq, i) in squares()" :key="sq">
+        <div class="sq" x-on:click="tap(sq)" :class="{
+          light: (sq.charCodeAt(0) + +sq[1]) % 2 === 1,
+          last: last.includes(sq), sel: sel === sq, check: check === sq,
+          target: targets.includes(sq), capture: targets.includes(sq) && board[sq], hint: hint.includes(sq) }">
+          <template x-if="board[sq]"><img class="piece" :src="piece(board[sq].color, board[sq].type)" draggable="false" alt=""></template>
+          <span class="coord left-0.5 top-0" x-show="i % 8 === 0" x-text="sq[1]"></span>
+          <span class="coord right-0.5 bottom-0" x-show="i >= 56" x-text="sq[0]"></span>
+        </div>
+      </template>
+    </div>
+
+    <div x-show="promo" x-cloak class="grid grid-cols-4 gap-2 mt-3">
+      <template x-for="t in ['q', 'r', 'b', 'n']">
+        <button class="px-0 py-1" x-on:click="promote(t)"><img class="h-10 mx-auto" :src="piece(turn, t)" alt=""></button>
+      </template>
+    </div>
+    <div x-show="!promo" class="grid grid-cols-3 gap-2 mt-3">
+      <template x-for="full in [false, true]">
+        <button class="px-1 select-none" :class="{ dim: state !== 'play' }" x-text="full ? 'Solution' : 'Indice'"
+          x-on:pointerdown="peek(full)" x-on:pointerup="hint = []" x-on:pointerleave="hint = []" x-on:pointercancel="hint = []" x-on:contextmenu.prevent></button>
+      </template>
+      <button class="px-1 whitespace-nowrap" :class="{ on: state === 'solved' }" x-on:click="next()">Suivant →</button>
+    </div>
+    <p class="dim text-sm">Indice et Solution : maintenir appuyé.</p>
+
+    <template x-if="p && state === 'solved'">
+      <p class="dim text-sm">
+        Problème <span x-text="p[3]"></span> · <span x-text="p[4].split(' ').map(t => THEMES[t]).join(', ')"></span> ·
+        <a :href="'https://lichess.org/training/' + p[0]" target="_blank">voir sur lichess</a>
+      </p>
+    </template>
+
+    <h2>Statistiques</h2>
+    <table class="w-full">
+      <template x-for="[label, value] in [
+        ['Niveau', data.rating], ['Meilleur niveau', data.best],
+        ['Réussis', data.solved], ['Réussis avec indice', data.hinted], ['Ratés', data.failed],
+        ['Taux de réussite', data.solved + data.hinted + data.failed ? Math.round(100 * (data.solved + data.hinted) / (data.solved + data.hinted + data.failed)) + ' %' : '–']]">
+        <tr class="border-b border-[var(--line)]"><td class="py-1" x-text="label"></td><td class="text-right" x-text="value"></td></tr>
+      </template>
+    </table>
+    <p class="dim text-sm mt-8">Pièces : RhosGFX (CC0), en gris.</p>
+  </main>
+</body>
+</html>

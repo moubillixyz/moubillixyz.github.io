@@ -8,24 +8,11 @@
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="stylesheet" href="../core.css">
   <script src="../core.js"></script>
-  <script src="./index.js"></script>
+  <script src="board.js"></script>
+  <script src="index.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://unpkg.com/alpinejs" defer></script>
-  <style>
-    .pieces { font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', sans-serif; }
-    .board { display: grid; grid: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); aspect-ratio: 1; user-select: none; }
-    .sq { position: relative; display: flex; align-items: center; justify-content: center; font-size: min(9vw, 2.6rem); line-height: 1; background: #6e6e6e; }
-    .sq.light { background: #9c9c9c; }
-    .sq.last::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, .18); }
-    .sq.sel { box-shadow: inset 0 0 0 3px var(--fg); }
-    .sq.check { box-shadow: inset 0 0 0 4px #000; }
-    .sq.target::after { content: ''; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(0, 0, 0, .45); }
-    .sq.target.capture::after { width: 90%; height: 90%; background: none; border: 3px solid rgba(0, 0, 0, .55); }
-    .piece { position: relative; z-index: 1; }
-    .piece.w { color: #fafafa; -webkit-text-stroke: 1px #000; }
-    .piece.b { color: #000; -webkit-text-stroke: .5px #bbb; }
-    .coord { position: absolute; font: .6rem ui-sans-serif, sans-serif; color: #222; }
-  </style>
+  <link rel="stylesheet" href="board.css">
 </head>
 <body x-data="chess()">
   <main>
@@ -35,36 +22,39 @@
     </div>
     <p class="text-center" x-text="status"></p>
 
-    <div class="board pieces">
-      <template x-for="(sq, i) in squares" :key="sq">
+    <div class="board">
+      <template x-for="(sq, i) in squares()" :key="sq">
         <div class="sq" x-on:click="tap(sq)" :class="{
           light: (sq.charCodeAt(0) + +sq[1]) % 2 === 1,
           last: last.includes(sq), sel: sel === sq, check: check === sq,
           target: targets.includes(sq), capture: targets.includes(sq) && board[sq] }">
-          <span class="piece" x-show="board[sq]" :class="board[sq]?.color" x-text="board[sq] ? glyph(board[sq].type) : ''"></span>
+          <template x-if="board[sq]"><img class="piece" :src="piece(board[sq].color, board[sq].type)" draggable="false" alt=""></template>
           <span class="coord left-0.5 top-0" x-show="i % 8 === 0" x-text="sq[1]"></span>
           <span class="coord right-0.5 bottom-0" x-show="i >= 56" x-text="sq[0]"></span>
         </div>
       </template>
     </div>
 
-    <div x-show="promo" x-cloak class="grid grid-cols-4 gap-2 mt-3 pieces">
+    <div x-show="promo" x-cloak class="grid grid-cols-4 gap-2 mt-3">
       <template x-for="t in ['q', 'r', 'b', 'n']">
-        <button class="text-3xl px-0" x-text="glyph(t)" x-on:click="promote(t)"></button>
+        <button class="px-0 py-1" x-on:click="promote(t)"><img class="h-10 mx-auto" :src="piece(turn, t)" alt=""></button>
       </template>
     </div>
     <div x-show="!promo" class="grid grid-cols-3 gap-2 mt-3">
       <button class="px-1 whitespace-nowrap" :class="{ dim: !moves.length }" x-on:click="undo()">↶ Annuler</button>
-      <button class="px-1 whitespace-nowrap" x-on:click="data.flip = !data.flip">⇅ Tourner</button>
+      <button class="px-1 whitespace-nowrap" x-on:click="data.flip = flip = !flip">⇅ Tourner</button>
       <button class="px-1 whitespace-nowrap" x-on:click="reset()">Nouvelle</button>
     </div>
+
+    <nav class="mt-4"><a href="puzzles/">Problèmes →</a></nav>
 
     <h2 x-show="moves.length">Coups</h2>
     <p class="leading-relaxed">
       <template x-for="(m, i) in moves">
-        <span><span class="dim" x-show="i % 2 === 0" x-text="(i / 2 + 1) + '.'"></span> <span x-text="m"></span> </span>
+        <span><span class="dim" x-show="i % 2 === 0" x-text="(i / 2 + 1) + '.'"></span> <img class="figure" x-show="m.img" :src="m.img" alt=""><span x-text="m.text"></span> </span>
       </template>
     </p>
+    <p class="dim text-sm mt-8">Pièces : RhosGFX (CC0), en gris.</p>
   </main>
 </body>
 </html>

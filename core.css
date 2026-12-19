@@ -18,8 +18,8 @@
   nav a { display: block; padding: .75rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
   button, .button { display: inline-block; border: 1px solid var(--dim); padding: .5rem 1rem; cursor: pointer; }
   button:active, .button:active { background: var(--line); }
-  input { width: 100%; border-bottom: 1px solid var(--dim); padding: .25rem 0; outline: none; }
-  input:focus { border-color: var(--fg); }
+  input, select { width: 100%; border-bottom: 1px solid var(--dim); padding: .25rem 0; outline: none; }
+  input:focus, select:focus { border-color: var(--fg); }
   .dim { color: var(--dim); }
   .on { background: var(--fg); color: var(--bg); }
   [x-cloak] { display: none; }

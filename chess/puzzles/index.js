@@ -13,6 +13,7 @@ function puzzles () {
   return {
     ...board(),
     THEMES,
+    GLOSSARY,
     data: { rating: 800, best: 800, solved: 0, hinted: 0, failed: 0, done: [], only: '', ...store.get('chess-puzzles', {}) },
     p: null, // current puzzle
     step: 0, // index of the next move in the solution
@@ -24,6 +25,9 @@ function puzzles () {
     start: 0, // time the player got the move
     delta: null, // rating change from this puzzle
     hint: [], // squares of the solution move, shown while the button is held
+    seen: 0, // Comprendre: moves of the solution shown on the board
+    told: null, // Comprendre: { title, text, marks } for the last move shown
+    explained: [], // Comprendre: cache by move
 
     async init () {
       Alpine.effect(() => store.set('chess-puzzles', this.data))
@@ -53,6 +57,9 @@ function puzzles () {
       this.max = 1
       this.delta = null
       this.coach = null
+      this.explained = []
+      this.told = null
+      this.hint = []
       this.state = 'wait'
       this.syncBoard()
       this.later(() => this.reply(), 700)
@@ -134,6 +141,23 @@ function puzzles () {
       if (full) this.score(0)
       else this.max = Math.min(this.max, 0.5)
       this.hint = full ? [m.slice(0, 2), m.slice(2, 4)] : [m.slice(0, 2)]
+    },
+
+    // Comprendre: replay the solution up to move n and explain the last move.
+    async review (n) {
+      this.state = 'review'
+      this.seen = n
+      game = new Chess(this.p[1])
+      this.solution.slice(0, n).forEach(m => game.move(uci(m)))
+      this.syncBoard()
+      this.hint = []
+      this.told = null
+      const p = this.p
+      this.explained[n] ||= understand(Chess, this.p[1], this.solution, n - 1).catch(() => ({ title: '', text: 'Analyse impossible.', marks: [] }))
+      const told = await this.explained[n]
+      if (this.p !== p || this.seen !== n) return
+      this.told = told
+      this.hint = told.marks
     },
 
     win () {

@@ -34,7 +34,6 @@ function weight () {
     edit (date, focus) {
       const e = this.data.entries[date] || {}
       this.form = { date, kg: e.kg ?? '', belly: e.belly ?? '' }
-      if (e.belly) this.$refs.more.open = true
       if (focus) this.$nextTick(() => this.$refs.kg.focus())
     },
 

@@ -3,7 +3,7 @@
 // refreshes the cache, so the app updates implicitly whenever the network is
 // available and keeps working with the last known version when it is not.
 
-const CACHE = 'moubillixyz-v12'
+const CACHE = 'moubillixyz-v14'
 
 // Files fetched at install time so the app works offline right after the first visit.
 const PRECACHE = [
@@ -35,6 +35,14 @@ const PRECACHE = [
   './weight/index.js',
   './tuner/',
   './tuner/index.js',
+  './metronome/',
+  './metronome/index.js',
+  './metronome/loops.js',
+  ...['bois-haut1', 'bois-bas1', 'grave1', 'grave2', 'conga1', 'conga2', 'tape1', 'tape2', 'bongo-haut1', 'bongo-haut2', 'bongo-bas1', 'bongo-bas2', 'shaker1', 'shaker2', 'shaker3', 'maracas1', 'maracas2', 'cabasa1', 'cabasa2', 'guiro1', 'guiro2', 'tambourin1', 'tambourin2', 'claves1', 'claves2', 'triangle1', 'triangle2', 'balai1', 'balai2', 'caisse1', 'tambour1', 'tambour2', 'agogo1', 'agogo2', 'fente-haut1', 'fente-haut2', 'fente-bas1', 'fente-bas2', 'baton1', 'baton2', 'kick1', 'kick2', 'caisse-claire1', 'caisse-claire2', 'charley1', 'charley2'].map(n => `./metronome/sounds/${n}.flac`),
+  './words/',
+  './words/index.js',
+  './words/data/fr.json',
+  './words/data/en.json',
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4',
   'https://unpkg.com/alpinejs',
   'https://cdn.jsdelivr.net/npm/qqwing@1.3.4/+esm',

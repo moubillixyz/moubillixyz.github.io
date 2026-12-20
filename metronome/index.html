@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Métronome - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./loops.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <style>
+    input[type=range] { border: 0; accent-color: var(--fg); }
+    .dot { width: 1rem; height: 1rem; border: 1px solid var(--dim); border-radius: 50%; }
+    .dot.first { width: 1.4rem; height: 1.4rem; }
+    .dot.on { background: var(--fg); border-color: var(--fg); }
+  </style>
+</head>
+<body x-data="metronome()">
+  <main>
+    <a href="../" class="no-underline text-2xl">← Métronome</a>
+
+    <div class="text-center mt-6">
+      <div class="text-7xl leading-none tabular-nums" x-text="data.bpm"></div>
+      <div class="dim text-sm mt-1" x-text="loop?.steps === 3 ? 'temps par minute (noire pointée)' : 'temps par minute'"></div>
+    </div>
+
+    <div class="flex justify-center items-center gap-3 h-8 mt-4">
+      <template x-for="i in beats">
+        <span class="dot" :class="{ on: beat === i - 1, first: i === 1 }"></span>
+      </template>
+    </div>
+
+    <div class="grid grid-cols-4 gap-2 mt-4">
+      <template x-for="d in [-5, -1, 1, 5]">
+        <button class="px-0" x-on:click="setBpm(data.bpm + d)" x-text="(d > 0 ? '+' : '−') + Math.abs(d)"></button>
+      </template>
+    </div>
+    <input type="range" class="w-full mt-4" :min="min" :max="max" :value="data.bpm" x-on:input="setBpm(+$event.target.value)">
+    <div class="flex justify-between dim text-sm"><span x-text="min"></span><span x-text="max"></span></div>
+
+    <div class="grid grid-cols-3 gap-2 mt-4">
+      <button class="col-span-2 text-xl py-3" :class="{ on: playing }" x-on:click="toggle()" x-text="loading ? 'Chargement…' : playing ? '■ Arrêter' : '▶ Jouer'"></button>
+      <button x-on:click="tap()">Taper</button>
+    </div>
+    <p class="dim text-sm">Taper : appuyez plusieurs fois au rythme voulu, le tempo se cale dessus.</p>
+
+    <h2>Rythme</h2>
+    <div class="grid grid-cols-2 gap-2">
+      <button :class="{ on: !data.loop }" x-on:click="choose(null)">Clic seul</button>
+      <template x-for="l in LOOPS" :key="l.name">
+        <button class="leading-tight" :class="{ on: data.loop === l.name, dim: !fits(l) && data.loop !== l.name }" x-on:click="choose(l.name)">
+          <span x-text="l.name"></span><br><span class="text-xs" x-text="l.min + '–' + l.max"></span>
+        </button>
+      </template>
+    </div>
+    <p class="dim text-sm">Un rythme grisé ne va pas avec ce tempo : le choisir ramène le tempo dans sa plage.</p>
+
+    <template x-if="!loop">
+      <div>
+        <h2>Temps par mesure</h2>
+        <div class="grid grid-cols-5 gap-2">
+          <template x-for="n in [1, 2, 3, 4, 6]">
+            <button class="px-0" :class="{ on: data.beats === n }" x-on:click="data.beats = n; restart()" x-text="n"></button>
+          </template>
+        </div>
+      </div>
+    </template>
+    <template x-if="loop">
+      <label class="flex items-center gap-2 mt-4">
+        <input type="checkbox" class="w-auto" x-model="data.click" x-on:change="restart()"> Clic par-dessus le rythme
+      </label>
+    </template>
+
+    <h2>Volume</h2>
+    <input type="range" class="w-full" min="0" max="1" step="0.05" x-model.number="data.volume">
+
+    <p class="dim text-sm mt-8">Sons : VSCO 2 Community Edition, Versilian Studios (CC0). Kick et charley synthétisés.</p>
+  </main>
+</body>
+</html>

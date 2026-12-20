@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mot mystère - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <style>
+    /* Right place: filled. In the word elsewhere: circled. Absent: dim. */
+    .cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); font: 600 1.3rem ui-sans-serif, sans-serif; }
+    .cell.right { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .cell.near span { display: flex; align-items: center; justify-content: center; width: 82%; height: 82%; border: 2px solid var(--fg); border-radius: 50%; }
+    .cell.absent, .cell.empty { color: var(--dim); }
+    .key { padding: .7rem 0; flex: 1; font: 600 1rem ui-sans-serif, sans-serif; border-color: var(--line); }
+    .key.right { background: var(--fg); color: var(--bg); }
+    .key.near { border-radius: 999px; border: 2px solid var(--fg); }
+    .key.absent { color: var(--line); }
+    .key:focus { outline: none; }
+  </style>
+</head>
+<body x-data="words()">
+  <main>
+    <div class="flex justify-between items-baseline">
+      <a href="../" class="no-underline text-2xl">← Mot mystère</a>
+      <div class="flex gap-1">
+        <button class="px-2 py-0" :class="{ on: data.lang === 'fr' }" x-on:click="lang('fr')">FR</button>
+        <button class="px-2 py-0" :class="{ on: data.lang === 'en' }" x-on:click="lang('en')">EN</button>
+      </div>
+    </div>
+
+    <template x-if="ready">
+      <div>
+        <div class="grid gap-1 mt-4">
+          <template x-for="row in rows()">
+            <div class="grid gap-1" :style="`grid-template-columns: repeat(${answer.length}, minmax(0, 1fr))`">
+              <template x-for="(letter, i) in row.letters">
+                <div class="cell" :class="row.marks[i]"><span x-text="letter"></span></div>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <p class="text-center min-h-7" x-text="message || (over ? (won ? (data.lang === 'fr' ? 'Trouvé en ' : 'Found in ') + game.guesses.length + ' !' : (data.lang === 'fr' ? 'Le mot était :' : 'The word was:')) : '')"></p>
+        <p x-show="over" class="text-center text-xl -mt-2">
+          <a :href="`https://${data.lang}.wiktionary.org/wiki/${game.answer}`" target="_blank" x-text="game.answer"></a>
+        </p>
+
+        <div x-show="!over" class="grid gap-1">
+          <template x-for="line in KEYS[data.lang]">
+            <div class="flex gap-1">
+              <template x-for="k in line">
+                <button class="key" :class="keyMark(k)" x-on:click="key(k)" x-text="k"></button>
+              </template>
+            </div>
+          </template>
+        </div>
+        <button class="w-full mt-3" :class="{ on: over }" x-on:click="start()" x-text="data.lang === 'fr' ? 'Nouveau mot' : 'New word'"></button>
+        <div class="flex justify-between dim text-sm mt-3">
+          <span class="flex items-center gap-1"><span class="cell right w-7 text-xs">A</span> bien placée</span>
+          <span class="flex items-center gap-1"><span class="cell near w-7 text-xs"><span>A</span></span> mal placée</span>
+          <span class="flex items-center gap-1"><span class="cell absent w-7 text-xs">A</span> absente</span>
+        </div>
+
+        <h2>Statistiques</h2>
+        <table class="w-full">
+          <template x-for="[label, value] in [
+            ['Parties', stats.played], ['Gagnées', stats.won],
+            ['Taux de réussite', stats.played ? Math.round(100 * stats.won / stats.played) + ' %' : '–'],
+            ['Trouvés en 1, 2… 6 essais', stats.tries.join(' · ')]]">
+            <tr class="border-b border-[var(--line)]"><td class="py-1" x-text="label"></td><td class="text-right" x-text="value"></td></tr>
+          </template>
+        </table>
+      </div>
+    </template>
+
+    <p class="dim text-sm mt-8">Mots : Lexique 3.83, New et Pallier (CC BY-SA 4.0), SCOWL © Kevin Atkinson (<a href="data/scowl-copyright.txt">licence</a>).</p>
+  </main>
+</body>
+</html>

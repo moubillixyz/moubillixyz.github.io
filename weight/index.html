@@ -19,24 +19,20 @@
     <form class="mt-4" x-on:submit.prevent="save()">
       <div class="flex gap-4">
         <label class="flex-1"><span class="dim">Date</span>
-          <input type="date" required x-model="form.date" :max="today()" x-on:change="edit(form.date)">
+          <input type="date" required x-model="form.date" :max="today()" x-on:change="edit(form.date, true)">
         </label>
         <label class="flex-1"><span class="dim">Poids (kg)</span>
-          <input type="number" step="0.1" min="0" inputmode="decimal" x-model="form.kg">
+          <input type="number" step="0.1" min="0" inputmode="decimal" x-model="form.kg" x-ref="kg" x-on:focus="$el.select()"
+            :enterkeyhint="$refs.more.open ? 'next' : 'done'" x-on:keydown.enter.prevent="$refs.more.open ? $refs.belly.focus() : save()">
         </label>
       </div>
-      <details class="mt-4">
-        <summary class="dim">Tour de taille, tour de ventre</summary>
-        <div class="flex gap-4 mt-2">
-          <label class="flex-1"><span class="dim">Taille (cm)</span>
-            <input type="number" step="0.5" min="0" inputmode="decimal" x-model="form.waist">
-          </label>
-          <label class="flex-1"><span class="dim">Ventre (cm)</span>
-            <input type="number" step="0.5" min="0" inputmode="decimal" x-model="form.belly">
-          </label>
-        </div>
+      <details class="mt-4" x-ref="more">
+        <summary class="dim">Tour de ventre</summary>
+        <label class="block mt-2"><span class="dim">Ventre (cm)</span>
+          <input type="number" step="0.5" min="0" inputmode="decimal" enterkeyhint="done" x-model="form.belly" x-ref="belly" x-on:focus="$el.select()">
+        </label>
         <p x-show="!$store.profile.sex">Pour estimer la masse grasse, indiquer homme ou femme dans le <a href="../profile/">profil</a>.</p>
-        <p class="dim text-sm">Ventre mesuré au nombril. Avec le poids, il donne une estimation de la masse grasse (formule de l'armée américaine, 2023).</p>
+        <p class="dim text-sm">Mesuré au nombril, ventre relâché. Avec le poids, il donne une estimation de la masse grasse, à ±3 % près (formule de l'armée américaine, 2023).</p>
       </details>
       <div class="flex gap-4 mt-4">
         <button class="flex-1" x-text="saved ? 'Enregistré ✓' : 'Enregistrer'"></button>
@@ -75,12 +71,11 @@
 
     <h2 x-show="dates.length">Historique</h2>
     <table class="w-full">
-      <tr x-show="dates.length" class="dim text-sm"><td></td><td class="text-right">kg</td><td class="text-right">taille</td><td class="text-right">ventre</td><td class="text-right">gras</td></tr>
+      <tr x-show="dates.length" class="dim text-sm"><td></td><td class="text-right">kg</td><td class="text-right">ventre</td><td class="text-right">gras</td></tr>
       <template x-for="d in dates" :key="d">
-        <tr class="border-b border-[var(--line)] cursor-pointer" :class="{ 'font-bold': d === form.date }" x-on:click="edit(d); window.scrollTo(0, 0)">
+        <tr class="border-b border-[var(--line)] cursor-pointer" :class="{ 'font-bold': d === form.date }" x-on:click="window.scrollTo(0, 0); edit(d, true)">
           <td class="py-1" x-text="fmtDate(d)"></td>
           <td class="text-right" x-text="data.entries[d].kg ? fmt(data.entries[d].kg) : ''"></td>
-          <td class="text-right" x-text="data.entries[d].waist ? fmt(data.entries[d].waist) : ''"></td>
           <td class="text-right" x-text="data.entries[d].belly ? fmt(data.entries[d].belly) : ''"></td>
           <td class="text-right" x-text="fat(d) === null ? '' : Math.round(fat(d)) + ' %'"></td>
         </tr>

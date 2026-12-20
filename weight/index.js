@@ -30,16 +30,24 @@ function weight () {
       this.edit(today())
     },
 
-    edit (date) {
+    // Show the entry of a date in the form; focus the weight to type it right away.
+    edit (date, focus) {
       const e = this.data.entries[date] || {}
-      this.form = { date, kg: e.kg ?? '', waist: e.waist ?? '', belly: e.belly ?? '' }
+      this.form = { date, kg: e.kg ?? '', belly: e.belly ?? '' }
+      if (e.belly) this.$refs.more.open = true
+      if (focus) this.$nextTick(() => this.$refs.kg.focus())
     },
 
     save () {
-      const { date, ...values } = this.form
-      const e = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== '').map(([k, v]) => [k, +v]))
-      if (Object.keys(e).length) this.data.entries[date] = e
+      const { date, kg, belly } = this.form
+      const e = { ...this.data.entries[date] } // keeps fields no longer in the form (old waist values)
+      for (const [k, v] of Object.entries({ kg, belly })) {
+        if (v === '') delete e[k]
+        else e[k] = +v
+      }
+      if (e.kg || e.belly) this.data.entries[date] = e
       else delete this.data.entries[date]
+      document.activeElement.blur() // closes the phone keyboard
       this.saved = true
       setTimeout(() => { this.saved = false }, 1500)
     },
@@ -50,7 +58,7 @@ function weight () {
       this.edit(this.form.date)
     },
 
-    get dates () { return Object.keys(this.data.entries).sort().reverse() },
+    get dates () { return Object.keys(this.data.entries).filter(d => this.data.entries[d].kg || this.data.entries[d].belly).sort().reverse() },
 
     get weights () { return this.dates.filter(d => this.data.entries[d].kg).reverse().map(d => [d, this.data.entries[d].kg]) },
 

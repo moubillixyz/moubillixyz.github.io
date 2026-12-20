@@ -30,7 +30,7 @@
   <main>
     <div class="flex justify-between items-baseline mb-3">
       <a href="../" class="no-underline text-2xl">← Sudoku</a>
-      <span class="dim" x-show="game" x-cloak x-text="game && LEVELS[game.level] + ' · ' + time(game.seconds)"></span>
+      <span class="dim" x-show="game" x-cloak x-text="game && levelName(game.level) + ' · ' + time(game.seconds)"></span>
     </div>
 
     <template x-if="game">
@@ -70,19 +70,19 @@
     <h2>Nouvelle partie</h2>
     <p x-show="busy" x-cloak class="dim">Génération…</p>
     <div class="grid grid-cols-2 gap-2" x-show="!busy">
-      <template x-for="(name, level) in LEVELS">
-        <button x-text="name" x-on:click="newGame(+level)"></button>
+      <template x-for="l in LEVELS">
+        <button x-text="l.name" x-on:click="newGame(l.id)"></button>
       </template>
     </div>
 
     <h2>Parties résolues</h2>
     <table class="w-full">
       <tr class="dim text-sm"><td></td><td class="text-right">nombre</td><td class="text-right">record</td></tr>
-      <template x-for="(name, level) in LEVELS">
+      <template x-for="l in LEVELS">
         <tr class="border-b border-[var(--line)]">
-          <td class="py-1" x-text="name"></td>
-          <td class="text-right" x-text="data.stats[level]?.solved || 0"></td>
-          <td class="text-right dim" x-text="data.stats[level] ? time(data.stats[level].best) : '–'"></td>
+          <td class="py-1" x-text="l.name"></td>
+          <td class="text-right" x-text="data.stats[l.id]?.solved || 0"></td>
+          <td class="text-right dim" x-text="data.stats[l.id] ? time(data.stats[l.id].best) : '–'"></td>
         </tr>
       </template>
     </table>

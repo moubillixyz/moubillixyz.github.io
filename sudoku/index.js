@@ -1,5 +1,12 @@
 const QQWING = 'https://cdn.jsdelivr.net/npm/qqwing@1.3.4/+esm'
-const LEVELS = { 1: 'Très facile', 2: 'Facile', 3: 'Moyen', 4: 'Difficile' } // QQWing difficulty codes
+// id: key of saved games and stats. qqwing: QQWing difficulty code. givens: clues added to reach this count.
+const LEVELS = [
+  { id: 1, name: 'Très facile', qqwing: 1, givens: 38 },
+  { id: 5, name: 'Facile', qqwing: 1 },
+  { id: 2, name: 'Assez facile', qqwing: 2 },
+  { id: 3, name: 'Moyen', qqwing: 3 },
+  { id: 4, name: 'Difficile', qqwing: 4 }
+]
 
 // For each cell 0..80, the 20 cells in the same row, column or box.
 const PEERS = [...Array(81).keys()].map(i => [...Array(81).keys()].filter(j => j !== i && (
@@ -38,6 +45,8 @@ function sudoku () {
 
     get game () { return this.data.game },
 
+    levelName (id) { return LEVELS.find(l => l.id === id).name },
+
     async newGame (level) {
       const g = this.game
       if (g && !g.solved && g.values.some((v, i) => v && !this.given(i)) && !confirm('Abandonner la partie en cours ?')) return
@@ -49,11 +58,12 @@ function sudoku () {
         q.setRecordHistory(true)
         q.generatePuzzle()
         q.solve()
-      } while (q.getDifficulty() !== level)
+      } while (q.getDifficulty() !== LEVELS.find(l => l.id === level).qqwing)
       q.setPrintStyle(QQWing.PrintStyle.ONE_LINE)
       const puzzle = [...q.getPuzzleString().trim()], solution = q.getSolutionString().trim()
-      // QQWing puzzles are minimal (about 25 givens): give more for the easiest level.
-      while (level === 1 && puzzle.filter(c => c !== '.').length < 38) {
+      // QQWing puzzles are minimal (about 25 givens): the easiest level gets more.
+      const givens = LEVELS.find(l => l.id === level).givens || 0
+      while (puzzle.filter(c => c !== '.').length < givens) {
         const i = Math.floor(Math.random() * 81)
         puzzle[i] = solution[i]
       }

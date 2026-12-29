@@ -75,9 +75,9 @@ const across = (strings, frets) => strings.flatMap(s => frets.map(f => `${s}:${f
 
 // Notes as string:fret, two per beat. String 6 is the low E.
 const FINGERS = [
-  { name: 'Chromatique', hint: 'Un doigt par case, aller-retour au médiator.', notes: across([6, 5, 4, 3, 2, 1], [5, 6, 7, 8]) },
-  { name: 'Chromatique retour', hint: 'Pose les quatre doigts, puis lève-les un par un.', notes: across([1, 2, 3, 4, 5, 6], [8, 7, 6, 5]) },
-  { name: 'Araignée', hint: 'Doigts 1 3 2 4, près des frettes.', notes: across([6, 5, 4, 3, 2, 1], [5, 7, 6, 8]) },
+  { name: 'Chromatique', hint: 'Cases 5 6 7 8, un doigt par case. Médiator : bas, haut, bas, haut.', notes: across([6, 5, 4, 3, 2, 1], [5, 6, 7, 8]) },
+  { name: 'Chromatique retour', hint: 'Cases 8 7 6 5 : pose les quatre doigts, puis lève-les un par un.', notes: across([1, 2, 3, 4, 5, 6], [8, 7, 6, 5]) },
+  { name: 'Araignée', hint: 'Cases 5 7 6 8 : index, annulaire, majeur, auriculaire.', notes: across([6, 5, 4, 3, 2, 1], [5, 7, 6, 8]) },
   { name: 'Médiator', hint: 'Main droite seule : bas, haut, bas, haut.', notes: across([6, 5, 4, 3, 2, 1], [0, 0, 0, 0]) },
   { name: 'Saut de cordes', hint: 'Main droite seule, sans regarder.', notes: '6:0 4:0 5:0 3:0 4:0 2:0 3:0 1:0' },
   { name: 'Pentatonique de La m · Am', hint: 'La gamme des solos de blues et de rock.', notes: '6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 2:5 2:8 1:5 1:8 1:8 1:5 2:8 2:5 3:7 3:5 4:7 4:5 5:7 5:5 6:8 6:5' },

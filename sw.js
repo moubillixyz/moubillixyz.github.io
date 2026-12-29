@@ -3,7 +3,7 @@
 // refreshes the cache, so the app updates implicitly whenever the network is
 // available and keeps working with the last known version when it is not.
 
-const CACHE = 'moubillixyz-v17'
+const CACHE = 'moubillixyz-v18'
 
 // Files fetched at install time so the app works offline right after the first visit.
 const PRECACHE = [
@@ -38,7 +38,11 @@ const PRECACHE = [
   './metronome/',
   './metronome/index.js',
   './metronome/loops.js',
+  './metronome/player.js',
   ...['bois-haut1', 'bois-bas1', 'grave1', 'grave2', 'conga1', 'conga2', 'tape1', 'tape2', 'bongo-haut1', 'bongo-haut2', 'bongo-bas1', 'bongo-bas2', 'shaker1', 'shaker2', 'shaker3', 'maracas1', 'maracas2', 'cabasa1', 'cabasa2', 'guiro1', 'guiro2', 'tambourin1', 'tambourin2', 'claves1', 'claves2', 'triangle1', 'triangle2', 'balai1', 'balai2', 'caisse1', 'tambour1', 'tambour2', 'agogo1', 'agogo2', 'fente-haut1', 'fente-haut2', 'fente-bas1', 'fente-bas2', 'baton1', 'baton2', 'kick1', 'kick2', 'caisse-claire1', 'caisse-claire2', 'charley1', 'charley2'].map(n => `./metronome/sounds/${n}.flac`),
+  './guitar/',
+  './guitar/index.js',
+  './guitar/exercises.js',
   './words/',
   './words/index.js',
   './words/data/fr.json',

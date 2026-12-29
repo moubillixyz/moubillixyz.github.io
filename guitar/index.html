@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guitare - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="../metronome/loops.js"></script>
+  <script src="../metronome/player.js"></script>
+  <script src="./exercises.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <style>
+    .dot { width: 1rem; height: 1rem; border: 1px solid var(--dim); border-radius: 50%; }
+    .dot.first { width: 1.4rem; height: 1.4rem; }
+    .dot.on { background: var(--fg); border-color: var(--fg); }
+    .diagram { width: 100%; stroke: currentColor; fill: currentColor; }
+    .diagram text { stroke: none; font: 11px ui-sans-serif, sans-serif; text-anchor: middle; }
+    .diagram .finger { fill: var(--bg); font-size: 10px; }
+    .mini .finger { display: none; }
+    .now { outline: 2px solid var(--fg); }
+    /* Tab: each cell draws its piece of string behind the fret number. */
+    .fret { height: 1.1rem; font: .8rem/1.1rem ui-sans-serif, sans-serif; text-align: center; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+    .fret span { background: var(--bg); padding: 0 2px; }
+    .fret span.on { background: var(--fg); }
+  </style>
+</head>
+<body x-data="guitar()">
+  <main>
+    <a href="../" class="no-underline text-2xl" x-on:click="if (!['home', 'end'].includes(state)) { $event.preventDefault(); quit() }">← Guitare</a>
+
+    <div x-show="state === 'home' || state === 'end'">
+      <p class="text-center mt-8" x-show="state === 'end'" x-cloak>Séance finie, bravo !</p>
+      <p class="text-center">Cette semaine : <span x-text="week"></span> min</p>
+      <button class="w-full text-xl py-3" x-on:click="begin()" :disabled="loading" x-text="loading ? 'Chargement…' : `▶ Jouer ${data.minutes} min`"></button>
+      <div class="grid grid-cols-3 gap-2 mt-2">
+        <template x-for="n in [5, 10, 15]">
+          <button class="px-0" :class="{ on: data.minutes === n }" x-on:click="data.minutes = n" x-text="n + ' min'"></button>
+        </template>
+      </div>
+      <p class="dim text-sm">Des exercices d’une minute. De temps en temps, une mesure est muette : garde le rythme, et vérifie que tu retombes juste.</p>
+
+      <h2>Explorer</h2>
+      <template x-for="group in groups" :key="group.name">
+        <details class="border-b border-(--line)">
+          <summary class="py-3 cursor-pointer"><span x-text="group.name"></span> <span class="dim" x-text="group.items.length"></span></summary>
+          <template x-for="e in group.items" :key="e.key">
+            <button class="block w-full text-left border-0 border-t border-(--line) px-0 leading-tight" x-on:click="open(e)">
+              <span class="flex justify-between gap-2"><span x-text="title(e)"></span><span class="dim text-sm shrink-0" x-text="data.bpm[e.key] ? data.bpm[e.key] + ' bpm' : ''"></span></span>
+              <span class="dim text-sm" x-text="e.hint"></span>
+            </button>
+          </template>
+        </details>
+      </template>
+
+      <h2>Mes accords</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <template x-for="(c, name) in CHORDS" :key="name">
+          <button class="px-2 leading-tight flex justify-between items-center text-left" :class="{ on: data.chords[name] === 'hard', dim: data.chords[name] === 'off' }" x-on:click="toggleChord(name)">
+            <span><span x-text="chordName(name)"></span><br><span class="text-xs" x-text="{ hard: 'difficile', off: 'pas appris' }[data.chords[name]] || 'connu'"></span></span>
+            <span class="mini w-14 shrink-0" x-html="diagram(name)"></span>
+          </button>
+        </template>
+      </div>
+      <p class="dim text-sm">Les difficiles reviennent plus souvent, les pas appris jamais.</p>
+    </div>
+
+    <template x-if="exercise && ['ready', 'play', 'rate', 'pause'].includes(state)">
+      <div>
+        <div class="flex justify-between dim mt-4">
+          <span x-text="(single ? '' : `${index + 1}/${session.length} · `) + TITLES[exercise.type]"></span>
+          <span class="tabular-nums" x-show="state !== 'ready'" x-text="left + ' s'"></span>
+        </div>
+        <div class="text-2xl" x-text="title(exercise)"></div>
+        <p class="dim text-sm mt-1" x-text="hint"></p>
+
+        <div class="flex justify-center items-center gap-3 h-8">
+          <template x-for="i in 4">
+            <span class="dot" :class="{ on: Math.floor(stroke / 2) === i - 1, first: i === 1 }"></span>
+          </template>
+        </div>
+        <p class="text-center text-xl min-h-7" x-text="message"></p>
+
+        <template x-if="exercise.type === 'strum'">
+          <div>
+            <div class="grid grid-cols-8 text-center">
+              <template x-for="(s, i) in [...exercise.strokes]">
+                <div class="py-2" :class="{ now: stroke === i }">
+                  <div class="text-3xl" :class="{ dim: s === '.' }" x-text="{ B: '↓', H: '↑', '.': '·' }[s]"></div>
+                  <div class="dim text-sm" x-text="i % 2 ? 'et' : i / 2 + 1"></div>
+                </div>
+              </template>
+            </div>
+            <div class="w-32 mx-auto mt-4 text-center">
+              <span x-text="chordName(exercise.chords[0])"></span>
+              <div x-html="diagram(exercise.chords[0])"></div>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="exercise.type === 'chords'">
+          <div class="grid grid-cols-2" :class="exercise.chords.length === 2 ? 'gap-4' : 'gap-1'">
+            <template x-for="(c, i) in exercise.chords">
+              <div class="text-center p-2" :class="{ now: chord === i, 'px-8 py-1': exercise.chords.length === 4 }">
+                <span x-text="chordName(c)"></span>
+                <div x-html="diagram(c)"></div>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <template x-if="exercise.type === 'fingers'">
+          <div class="grid grid-cols-2 gap-y-4">
+            <template x-for="(notes, b) in tab">
+              <div class="grid grid-cols-8 border-l border-(--dim)">
+                <template x-for="i in 48">
+                  <div class="fret" x-data="{ col: (i - 1) % 8, string: Math.floor((i - 1) / 8) + 1 }">
+                    <template x-if="notes[col][0] === string">
+                      <span :class="{ on: note === b * 8 + col }" x-text="notes[col][1]"></span>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <div x-show="state === 'rate'" class="grid grid-cols-3 gap-2 mt-6">
+          <button class="px-0 py-3" x-on:click="rate(-5)">Encore dur</button>
+          <button class="px-0 py-3" x-on:click="rate(2)">Ça passe</button>
+          <button class="px-0 py-3" x-on:click="rate(6)">Facile</button>
+        </div>
+        <div x-show="state !== 'rate'">
+          <div class="flex justify-center items-center gap-4 mt-6">
+            <button x-on:click="addBpm(-5)" aria-label="Moins vite">−</button>
+            <span class="tabular-nums" x-text="bpm + ' bpm'"></span>
+            <button x-on:click="addBpm(5)" aria-label="Plus vite">+</button>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button class="px-0 flex-1" :disabled="loading" x-on:click="state === 'play' ? pause() : start()" x-text="loading ? 'Chargement…' : { ready: '▶ Jouer', play: 'Pause', pause: 'Reprendre' }[state]"></button>
+            <button class="px-0 flex-1" x-show="!single" x-on:click="skip()">Passer</button>
+            <button class="px-0 flex-1" x-on:click="quit()" x-text="state === 'ready' ? 'Retour' : 'Arrêter'"></button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </main>
+</body>
+</html>

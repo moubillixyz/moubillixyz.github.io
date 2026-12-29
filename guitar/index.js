@@ -61,7 +61,11 @@ function guitar () {
       Alpine.effect(() => store.set('guitar', this.data))
       history.scrollRestoration = 'manual' // leave() does it
       window.addEventListener('popstate', () => this.leave())
-      document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause() })
+      Alpine.effect(() => player.keepAwake(this.onExercise)) // also while reading, in pause or between two exercises
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) player.keepAwake(this.onExercise)
+        else if (this.state === 'play') this.pause()
+      })
     },
 
     // Minutes played since Monday.
@@ -119,6 +123,7 @@ function guitar () {
       return session
     },
 
+    get onExercise () { return !['home', 'end'].includes(this.state) },
     get exercise () { return this.session[this.index] },
     title (exercise) { return exercise.name || exercise.chords.map(chordName).join(exercise.chords.length === 2 ? ' ↔ ' : ' → ') },
     get bpm () { return this.data.bpm[this.exercise.key] || FIRST_BPM[this.exercise.type] },

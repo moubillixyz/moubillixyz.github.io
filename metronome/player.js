@@ -63,11 +63,6 @@ const player = {
   // firstBar: negative to count some bars before the start.
   start ({ pattern, bpm, onFrame, firstBar = 0 }) {
     this.stop()
-    navigator.wakeLock?.request('screen').then(l => {
-      this.lock?.release()
-      this.lock = l
-      if (!this.playing) l.release()
-    }).catch(() => {}) // keep the screen on
     Object.assign(this, { playing: true, pattern, bpm, bar: firstBar, step: 0, next: this.ctx.currentTime + 0.05, heard: [] })
     this.timer = setInterval(() => this.schedule(), 25)
     this.schedule()
@@ -86,8 +81,17 @@ const player = {
     this.playing = false
     clearInterval(this.timer)
     this.timer = null
-    this.lock?.release()
-    this.lock = null
+  },
+
+  // Keep the screen on, or let it sleep again. The browser drops the lock when the page is hidden: ask again after that.
+  async keepAwake (on) {
+    this.awake = on
+    if (on && (!this.lock || this.lock.released)) {
+      const lock = await navigator.wakeLock?.request('screen').catch(() => {}) // refused when the battery is low
+      if (this.lock && !this.lock.released) lock?.release() // asked twice
+      else this.lock = lock
+    }
+    if (!this.awake) this.lock?.release()
   },
 
   // Schedule every step that starts within the next AHEAD seconds.

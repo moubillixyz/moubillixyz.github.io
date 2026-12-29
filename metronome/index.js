@@ -50,6 +50,7 @@ function metronome () {
 
     start () {
       this.playing = true
+      player.keepAwake(true)
       player.start({
         pattern: () => this.pattern,
         bpm: () => this.data.bpm,
@@ -60,6 +61,7 @@ function metronome () {
     stop () {
       this.playing = false
       player.stop()
+      player.keepAwake(false)
       this.beat = -1
     },
 

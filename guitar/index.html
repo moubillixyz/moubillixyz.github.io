@@ -31,7 +31,7 @@
 </head>
 <body x-data="guitar()">
   <main>
-    <a href="../" class="no-underline text-2xl" x-on:click="if (!['home', 'end'].includes(state)) { $event.preventDefault(); quit() }">← Guitare</a>
+    <a href="../" class="no-underline text-2xl" x-on:click="if (onExercise) { $event.preventDefault(); quit() }">← Guitare</a>
 
     <div x-show="state === 'home' || state === 'end'">
       <p class="text-center mt-8" x-show="state === 'end'" x-cloak>Séance finie, bravo !</p>
@@ -69,7 +69,7 @@
       <p class="dim text-sm">Les difficiles reviennent plus souvent, les pas appris jamais.</p>
     </div>
 
-    <template x-if="exercise && ['ready', 'play', 'rate', 'pause'].includes(state)">
+    <template x-if="exercise && onExercise">
       <div>
         <div class="flex justify-between dim mt-4">
           <span x-text="(single ? '' : `${index + 1}/${session.length} · `) + TITLES[exercise.type]"></span>

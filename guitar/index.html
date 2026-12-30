@@ -113,7 +113,7 @@
           </div>
         </template>
 
-        <template x-if="exercise.type === 'fingers'">
+        <template x-if="exercise.notes">
           <div class="grid grid-cols-2 gap-y-4">
             <template x-for="(notes, b) in tab">
               <div class="grid grid-cols-8 border-l border-(--dim)">
@@ -124,6 +124,19 @@
                     </template>
                   </div>
                 </template>
+                <template x-for="n in notes">
+                  <div class="text-center text-sm" x-show="n[2]" x-text="n[2]"></div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </template>
+        <template x-if="exercise.type === 'picking'">
+          <div class="flex justify-center gap-2 mt-4">
+            <template x-for="c in exercise.chords">
+              <div class="w-20 text-center text-sm">
+                <span x-text="chordName(c)"></span>
+                <div x-html="diagram(c)"></div>
               </div>
             </template>
           </div>

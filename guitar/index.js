@@ -1,9 +1,9 @@
 // Guitar session: one-minute exercises, one after the other. The answer after each one sets its next tempo.
 const ORDER = ['strum', 'chords', 'strum', 'fingers'] // repeated over the session: mostly rhythm
-const TITLES = { strum: 'Rythme', chords: 'Accords', fingers: 'Doigts' }
-const FIRST_BPM = { strum: 70, chords: 60, fingers: 60 }
+const TITLES = { strum: 'Rythme', chords: 'Accords', fingers: 'Doigts', picking: 'Arpèges' }
+const FIRST_BPM = { strum: 70, chords: 60, fingers: 60, picking: 60 }
 const EASY = ['Em', 'Am', 'G', 'D', 'A', 'E', 'C'] // chords for the strumming exercises
-const ADVICE = { strum: ' La main droite ne s’arrête jamais.', chords: ' Un coup par temps, un accord par mesure.', fingers: '' }
+const ADVICE = { strum: ' La main droite ne s’arrête jamais.', chords: ' Un coup par temps, un accord par mesure.', fingers: '', picking: ' p pouce, i index, m majeur, a annulaire.' }
 const INTRO = -2 // two bars to listen before the start
 const SILENCE = { beats: 4, steps: 1, tracks: {} }
 
@@ -84,10 +84,19 @@ function guitar () {
       this.data.chords[name] = { '': 'hard', hard: 'off', off: '' }[this.data.chords[name] || '']
     },
 
+    // '5:3:p' -> [5, 3, 'p']
+    parse (notes) {
+      return notes.split(' ').map(n => {
+        const [string, fret, finger] = n.split(':')
+        return [+string, +fret, finger]
+      })
+    },
+
     // Every exercise of a type, with a key to remember its tempo.
     all (type) {
       if (type === 'strum') return STRUMS.map(s => ({ type, key: 'strum ' + s.name, ...s }))
-      if (type === 'fingers') return FINGERS.map(f => ({ type, key: 'fingers ' + f.name, ...f, notes: f.notes.split(' ').map(n => n.split(':').map(Number)) }))
+      if (type === 'fingers') return FINGERS.map(f => ({ type, key: 'fingers ' + f.name, ...f, notes: this.parse(f.notes) }))
+      if (type === 'picking') return PICKING.map(p => ({ type, key: 'fingers ' + p.name, ...p, notes: this.parse(p.notes), chords: p.chords.split(' ').filter(c => c) }))
       return CHANGES.map(c => ({ type, key: 'chords ' + c.chords, hint: c.hint, chords: c.chords.split(' ') }))
     },
 
@@ -98,7 +107,8 @@ function guitar () {
         { name: 'Rythmes', items: this.all('strum') },
         { name: 'Deux accords', items: chords.filter(e => e.chords.length === 2) },
         { name: 'Quatre accords', items: chords.filter(e => e.chords.length === 4) },
-        { name: 'Doigts', items: this.all('fingers') }
+        { name: 'Doigts', items: this.all('fingers') },
+        { name: 'Arpèges', items: this.all('picking') }
       ]
     },
 
@@ -114,6 +124,7 @@ function guitar () {
       const session = []
       for (let i = 0; i < this.data.minutes; i++) {
         let type = ORDER[i % ORDER.length]
+        if (type === 'fingers' && Math.random() < 0.5) type = 'picking'
         if (!learnt(type).length) type = 'strum'
         const fresh = learnt(type).filter(e => !session.some(s => s.key === e.key))
         const isHard = e => e.type === 'chords' && e.chords.some(c => this.data.chords[c] === 'hard')

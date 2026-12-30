@@ -45,6 +45,11 @@ const CHANGES = [
   { chords: 'Bm G', hint: 'Barré puis accord ouvert, avec deux notes en commun.' },
   { chords: 'Bm D', hint: 'Deux accords cousins : le mineur barré et son majeur.' },
   { chords: 'Bm A', hint: 'Deux accords voisins : on descend d’un ton en quittant le barré.' },
+  { chords: 'C D', hint: 'Deux accords voisins : on monte d’un ton.' },
+  { chords: 'Am G', hint: 'Deux accords voisins : on descend d’un ton.' },
+  { chords: 'Am D', hint: 'Deux accords qui tournent en boucle, couleur latine et funk.' },
+  { chords: 'A7 Dm', hint: 'Tension puis repos, en mineur.' },
+  { chords: 'E7 Am', hint: 'Tension puis repos, en mineur. Très courant.' },
 
   { chords: 'G D Em C', hint: 'La suite la plus connue de la pop. Sans barré.' },
   { chords: 'C G Am F', hint: 'La même suite pop, en Do · C. Le barré arrive à la fin.' },
@@ -54,7 +59,13 @@ const CHANGES = [
   { chords: 'G Em C D', hint: 'La suite des slows des années 50. Sans barré.' },
   { chords: 'C Am F G', hint: 'La suite des slows des années 50, en Do · C.' },
   { chords: 'Am G F E', hint: 'La descente du flamenco, dite cadence andalouse.' },
-  { chords: 'Em C Am B7', hint: 'Suite mineure : le dernier accord crée la tension qui ramène au début.' }
+  { chords: 'Em C Am B7', hint: 'Suite mineure : le dernier accord crée la tension qui ramène au début.' },
+  { chords: 'A D E D', hint: 'Le moteur du rock des années 60. Sans barré.' },
+  { chords: 'G D Am C', hint: 'Folk-rock tranquille. Sans barré.' },
+  { chords: 'Am Dm E7 Am', hint: 'Suite mineure : départ, détour, tension, repos.' },
+  { chords: 'Am C D F', hint: 'Montée depuis un accord mineur, façon vieille ballade folk.' },
+  { chords: 'D Bm G A', hint: 'La suite des slows des années 50, en Ré · D.' },
+  { chords: 'Bm G D A', hint: 'La suite pop en partant du mineur, avec le barré au début.' }
 ]
 
 // One bar of strumming, two strokes per beat: B = down (bas), H = up (haut), . = the hand moves without playing.
@@ -67,7 +78,12 @@ const STRUMS = [
   { name: 'Ballade', hint: 'Peu de coups : laisse sonner le premier.', strokes: 'B...B.BH' },
   { name: 'Syncope', hint: 'Rien sur le 2, le coup arrive juste après.', strokes: 'B..HBHB.' },
   { name: 'Temps 2 et 4', hint: 'Comme la caisse claire d’une batterie.', strokes: '..B...B.' },
-  { name: 'Contretemps', hint: 'Seulement entre les temps, vers le haut, façon ska et reggae.', strokes: '.H.H.H.H' }
+  { name: 'Contretemps', hint: 'Seulement entre les temps, vers le haut, façon ska et reggae.', strokes: '.H.H.H.H' },
+  { name: 'Deux croches, une noire', hint: 'Court-court, long.', strokes: 'BHB.BHB.' },
+  { name: 'Noires avec élan', hint: 'Des noires, et un petit coup vers le haut pour relancer.', strokes: 'B.B.B.BH' },
+  { name: 'Pop rock', hint: 'Rien sur le 3, la main relance juste après.', strokes: 'B.B..HBH' },
+  { name: 'Trois-trois-deux', hint: 'Rythme latin, repris dans beaucoup de tubes. Compte 3, 3, 2.', strokes: 'B..H..B.' },
+  { name: 'Temps 2 et 4 muets', hint: 'Sur le 2 et le 4, la main descend sans toucher les cordes.', strokes: 'BH.HBH.H' }
 ]
 
 // The same frets on several strings, one string after the other.
@@ -78,9 +94,44 @@ const FINGERS = [
   { name: 'Chromatique', hint: 'Cases 5 6 7 8, un doigt par case. Médiator : bas, haut, bas, haut.', notes: across([6, 5, 4, 3, 2, 1], [5, 6, 7, 8]) },
   { name: 'Chromatique retour', hint: 'Cases 8 7 6 5 : pose les quatre doigts, puis lève-les un par un.', notes: across([1, 2, 3, 4, 5, 6], [8, 7, 6, 5]) },
   { name: 'Araignée', hint: 'Cases 5 7 6 8 : index, annulaire, majeur, auriculaire.', notes: across([6, 5, 4, 3, 2, 1], [5, 7, 6, 8]) },
+  { name: 'Araignée sur deux cordes', hint: 'Cases 5 6 7 8 et retour, un doigt par case, en changeant de corde à chaque note.', notes: '6:5 5:6 6:7 5:8 6:8 5:7 6:6 5:5 4:5 3:6 4:7 3:8 4:8 3:7 4:6 3:5 2:5 1:6 2:7 1:8 2:8 1:7 2:6 1:5' },
+  { name: 'Petits doigts', hint: 'Cases 7 8 : annulaire et auriculaire, les deux plus faibles.', notes: across([6, 5, 4, 3, 2, 1], [7, 8, 7, 8]) },
+  { name: 'Notes frappées (hammer-on)', hint: 'Cases 5 7 : médiator sur la 5, puis l’annulaire frappe la 7 sans médiator.', notes: across([6, 5, 4, 3, 2, 1], [5, 7, 5, 7]) },
+  { name: 'Notes tirées (pull-off)', hint: 'Cases 7 5 : médiator sur la 7, puis l’annulaire tire la corde. L’index reste posé sur la 5.', notes: across([6, 5, 4, 3, 2, 1], [7, 5, 7, 5]) },
   { name: 'Médiator', hint: 'Main droite seule : bas, haut, bas, haut.', notes: across([6, 5, 4, 3, 2, 1], [0, 0, 0, 0]) },
   { name: 'Saut de cordes', hint: 'Main droite seule, sans regarder.', notes: '6:0 4:0 5:0 3:0 4:0 2:0 3:0 1:0' },
   { name: 'Pentatonique de La m · Am', hint: 'La gamme des solos de blues et de rock.', notes: '6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 2:5 2:8 1:5 1:8 1:8 1:5 2:8 2:5 3:7 3:5 4:7 4:5 5:7 5:5 6:8 6:5' },
+  { name: 'Pentatonique de Mi m · Em', hint: 'La même gamme en bas du manche, avec les cordes à vide.', notes: '6:0 6:3 5:0 5:2 4:0 4:2 3:0 3:2 2:0 2:3 1:0 1:3 1:3 1:0 2:3 2:0 3:2 3:0 4:2 4:0 5:2 5:0 6:3 6:0' },
+  { name: 'Gamme blues de La m · Am', hint: 'La pentatonique avec une note en plus, celle qui sonne blues.', notes: '6:5 6:8 5:5 5:6 5:7 4:5 4:7 3:5 3:7 3:8 2:5 2:8 2:8 2:5 3:8 3:7 3:5 4:7 4:5 5:7 5:6 5:5 6:8 6:5' },
   { name: 'Gamme de Do · C', hint: 'Do ré mi fa sol la si do, et retour.', notes: '5:3 4:0 4:2 4:3 3:0 3:2 2:0 2:1 2:1 2:0 3:2 3:0 4:3 4:2 4:0 5:3' },
-  { name: 'Arpège La m · Am, Do · C', hint: 'Garde l’accord posé, laisse sonner.', notes: '5:0 4:2 3:2 2:1 1:0 2:1 3:2 4:2 5:3 4:2 3:0 2:1 1:0 2:1 3:0 4:2' }
+  { name: 'Gamme de Do · C par tierces', hint: 'Do mi, ré fa, mi sol… : on saute une note à chaque fois.', notes: '5:3 4:2 4:0 4:3 4:2 3:0 4:3 3:2 3:0 2:0 3:2 2:1 2:0 2:3 2:1 1:0' },
+  { name: 'Gamme de Sol · G', hint: 'Sol la si do ré mi fa♯ sol, et retour.', notes: '6:3 5:0 5:2 5:3 4:0 4:2 4:4 3:0 3:0 4:4 4:2 4:0 5:3 5:2 5:0 6:3' },
+  { name: 'Basse boogie en La · A', hint: 'La ligne de basse du blues et du rock’n’roll.', notes: '5:0 5:4 4:2 4:4 4:5 4:4 4:2 5:4' }
+]
+
+// One bar of fingerpicking on a chord (null: open strings). Fingers: p thumb (pouce), i index, m middle (majeur), a ring (annulaire).
+// Each finger has its string: the bass of the chord for p, 3 for i, 2 for m, 1 for a. Another string is written after the finger: p4.
+const pluck = (chord, fingers) => fingers.split(' ').map(([finger, string]) => {
+  const frets = chord ? CHORDS[chord].frets : '000000'
+  string ||= { p: 6 - frets.search(/[^x]/), i: 3, m: 2, a: 1 }[finger]
+  return `${string}:${frets[6 - string]}:${finger}`
+}).join(' ')
+
+// The same bar on several chords.
+const pluckAll = (chords, fingers) => chords.split(' ').map(c => pluck(c, fingers)).join(' ')
+
+// Notes as string:fret:finger, two per beat. From the easiest to the hardest.
+const PICKING = [
+  { name: 'Un doigt par corde', hint: 'Cordes à vide, pour poser la main droite.', chords: '', notes: pluck(null, 'p i m a p i m a') },
+  { name: 'Alterner index et majeur', hint: 'Cordes à vide. Jamais deux fois le même doigt de suite.', chords: '', notes: pluck(null, 'i1 m1 i1 m1 i1 m1 i1 m1 i2 m2 i2 m2 i2 m2 i2 m2 i3 m3 i3 m3 i3 m3 i3 m3') },
+  { name: 'Ballade', hint: 'Doux et régulier, sans l’annulaire.', chords: 'Em C', notes: pluckAll('Em C', 'p i m i p i m i') },
+  { name: 'Aller-retour', hint: 'On monte jusqu’à la corde aiguë, puis on redescend.', chords: 'Em Am', notes: pluckAll('Em Am', 'p i m a m i m i') },
+  { name: 'Descendant', hint: 'La basse, puis de la corde aiguë vers la grave.', chords: 'Am Em', notes: pluckAll('Am Em', 'p a m i p a m i') },
+  { name: 'Trois-trois-deux', hint: 'Le pouce marque le rythme : compte 3, 3, 2.', chords: 'C Am', notes: pluckAll('C Am', 'p i m p i m p i') },
+  { name: 'Arpège La m · Am, Do · C', hint: 'Le pouce joue deux cordes. Laisse sonner.', chords: 'Am C', notes: pluckAll('Am C', 'p p4 i m a m i p4') },
+  { name: 'Arpège Sol · G, Ré · D', hint: 'Le motif change avec l’accord. Laisse sonner.', chords: 'G D', notes: pluck('G', 'p p4 i m a m i p4') + ' ' + pluck('D', 'p i m a m a m i') },
+  { name: 'Basse alternée en Do · C', hint: 'Le pouce alterne entre les cordes 5 et 4, sur les temps.', chords: 'C', notes: pluck('C', 'p i p4 m p i p4 a') },
+  { name: 'Basse alternée en Sol · G', hint: 'Le pouce alterne entre les cordes 6 et 4, sur les temps.', chords: 'G', notes: pluck('G', 'p i p4 m p i p4 a') },
+  { name: 'Suite de quatre accords', hint: 'L’aller-retour sur la suite des slows. Sans barré.', chords: 'G Em C D', notes: pluckAll('G Em C D', 'p i m a m i m i') },
+  { name: 'Suite avec barré', hint: 'L’aller-retour sur une suite pop en mineur.', chords: 'Am F C G', notes: pluckAll('Am F C G', 'p i m a m i m i') }
 ]

@@ -57,6 +57,10 @@
         </details>
       </template>
 
+      <h2>Essayer une guitare</h2>
+      <button class="w-full" x-on:click="show(all('test'))" x-text="`Voir les ${TEST.length} étapes`"></button>
+      <p class="dim text-sm">Pour le magasin : quoi jouer, et quoi écouter. À répéter à la maison sur ta guitare, pour avoir un point de comparaison.</p>
+
       <h2>Mes accords</h2>
       <div class="grid grid-cols-2 gap-2">
         <template x-for="(c, name) in CHORDS" :key="name">
@@ -72,18 +76,18 @@
     <template x-if="exercise && onExercise">
       <div>
         <div class="flex justify-between dim mt-4">
-          <span x-text="(single ? '' : `${index + 1}/${session.length} · `) + TITLES[exercise.type]"></span>
+          <span x-text="(session.length > 1 ? `${index + 1}/${session.length} · ` : '') + (exercise.listen ? 'Essai' : TITLES[exercise.type])"></span>
           <span class="tabular-nums" x-show="state !== 'ready'" x-text="left + ' s'"></span>
         </div>
         <div class="text-2xl" x-text="title(exercise)"></div>
         <p class="dim text-sm mt-1" x-text="hint"></p>
 
-        <div class="flex justify-center items-center gap-3 h-8">
+        <div class="flex justify-center items-center gap-3 h-8" x-show="!exercise.listen || state !== 'ready'">
           <template x-for="i in 4">
             <span class="dot" :class="{ on: Math.floor(stroke / 2) === i - 1, first: i === 1 }"></span>
           </template>
         </div>
-        <p class="text-center text-xl min-h-7" x-text="message"></p>
+        <p class="text-center text-xl min-h-7" x-show="!exercise.listen || state !== 'ready'" x-text="message"></p>
 
         <template x-if="exercise.type === 'strum'">
           <div>
@@ -142,19 +146,32 @@
           </div>
         </template>
 
+        <template x-if="exercise.listen">
+          <div>
+            <h2>À vérifier</h2>
+            <ul class="list-disc pl-5">
+              <template x-for="l in exercise.listen"><li class="mb-1" x-text="l"></li></template>
+            </ul>
+            <div class="flex gap-2 mt-6">
+              <button class="px-0 flex-1" :class="{ invisible: index === 0 }" x-on:click="move(-1)">Précédent</button>
+              <button class="px-0 flex-1" :class="{ invisible: index === session.length - 1 }" x-on:click="move(1)">Suivant</button>
+            </div>
+          </div>
+        </template>
+
         <div x-show="state === 'rate'" class="grid grid-cols-3 gap-2 mt-6">
           <button class="px-0 py-3" x-on:click="rate(-5)">Encore dur</button>
           <button class="px-0 py-3" x-on:click="rate(2)">Ça passe</button>
           <button class="px-0 py-3" x-on:click="rate(6)">Facile</button>
         </div>
         <div x-show="state !== 'rate'">
-          <div class="flex justify-center items-center gap-4 mt-6">
+          <div class="flex justify-center items-center gap-4 mt-6" x-show="exercise.type !== 'look'">
             <button x-on:click="addBpm(-5)" aria-label="Moins vite">−</button>
             <span class="tabular-nums" x-text="bpm + ' bpm'"></span>
             <button x-on:click="addBpm(5)" aria-label="Plus vite">+</button>
           </div>
           <div class="flex gap-2 mt-4">
-            <button class="px-0 flex-1" :disabled="loading" x-on:click="state === 'play' ? pause() : start()" x-text="loading ? 'Chargement…' : { ready: '▶ Jouer', play: 'Pause', pause: 'Reprendre' }[state]"></button>
+            <button class="px-0 flex-1" x-show="exercise.type !== 'look'" :disabled="loading" x-on:click="state === 'play' ? pause() : start()" x-text="loading ? 'Chargement…' : { ready: '▶ Jouer', play: 'Pause', pause: 'Reprendre' }[state]"></button>
             <button class="px-0 flex-1" x-show="!single" x-on:click="skip()">Passer</button>
             <button class="px-0 flex-1" x-on:click="quit()" x-text="state === 'ready' ? 'Retour' : 'Arrêter'"></button>
           </div>

@@ -49,7 +49,7 @@ function guitar () {
       ...store.get('guitar', {})
     },
     state: 'home', // home, ready (chosen in the lists), play, rate (the minute is over), pause, end
-    single: false, // one exercise chosen in the lists, not a session
+    single: false, // chosen in the lists or a guitar test, not a random session
     scroll: 0, // place in the lists, to come back to it
     loading: false,
     session: [],
@@ -97,6 +97,7 @@ function guitar () {
       if (type === 'strum') return STRUMS.map(s => ({ type, key: 'strum ' + s.name, ...s }))
       if (type === 'fingers') return FINGERS.map(f => ({ type, key: 'fingers ' + f.name, ...f, notes: this.parse(f.notes) }))
       if (type === 'picking') return PICKING.map(p => ({ type, key: 'fingers ' + p.name, ...p, notes: this.parse(p.notes), chords: p.chords.split(' ').filter(c => c) }))
+      if (type === 'test') return TEST.map(t => ({ ...t, key: 'test ' + t.name, notes: t.notes && this.parse(t.notes), chords: t.chords?.split(' ') }))
       return CHANGES.map(c => ({ type, key: 'chords ' + c.chords, hint: c.hint, chords: c.chords.split(' ') }))
     },
 
@@ -148,9 +149,11 @@ function guitar () {
     },
 
     // Show an exercise chosen in the lists, without playing it yet.
-    open (exercise) {
+    open (exercise) { this.show([this.addChord(exercise)]) },
+
+    show (exercises) {
       this.scroll = scrollY
-      this.session = [this.addChord(exercise)]
+      this.session = exercises
       this.index = 0
       this.single = true
       this.state = 'ready'
@@ -160,6 +163,14 @@ function guitar () {
 
     // An exercise is a step in the browser history, so the back button of the phone leaves it like the link at the top.
     quit () { history.back() },
+
+    // Next or previous step of the guitar test.
+    move (n) {
+      player.stop()
+      this.index += n
+      this.state = 'ready'
+      this.$nextTick(() => scrollTo(0, 0))
+    },
 
     // Back to the first screen.
     leave () {
@@ -184,6 +195,7 @@ function guitar () {
 
     // One silent bar in four, to train the inner beat. One in five for four chords, so it falls on a different chord each time.
     isSilent (bar) {
+      if (this.exercise.listen) return false
       const every = this.exercise.chords?.length === 4 ? 5 : 4
       return bar >= 0 && bar % every === every - 1
     },
@@ -193,7 +205,7 @@ function guitar () {
       this.tick = INTRO * 8
       this.bars = Math.round(this.bpm / 4) // one minute of four-beat bars
       const loops = LOOPS.filter(l => l.beats === 4 && !l.swing && this.bpm >= l.min && this.bpm <= l.max)
-      const loop = loops.length ? withClick(pick(loops, () => 1)) : clickLoop(4)
+      const loop = loops.length && !this.exercise.listen ? withClick(pick(loops, () => 1)) : clickLoop(4)
       const intro = clickLoop(4)
       if (this.exercise.type === 'strum') { // play the strokes as an example
         intro.steps = 2
@@ -253,7 +265,7 @@ function guitar () {
       if (this.tick < 0) return this.exercise.type === 'strum' ? 'Écoute…' : 'Prépare-toi…'
       return this.isSilent(this.bar) ? 'Silence : continue seul !' : 'Joue'
     },
-    get hint () { return this.exercise.hint + ADVICE[this.exercise.type] },
+    get hint () { return this.exercise.listen ? this.exercise.hint : this.exercise.hint + ADVICE[this.exercise.type] },
 
     // The tab, cut into bars of 8 notes.
     get tab () {

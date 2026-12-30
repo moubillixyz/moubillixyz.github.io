@@ -135,3 +135,58 @@ const PICKING = [
   { name: 'Suite de quatre accords', hint: 'L’aller-retour sur la suite des slows. Sans barré.', chords: 'G Em C D', notes: pluckAll('G Em C D', 'p i m a m i m i') },
   { name: 'Suite avec barré', hint: 'L’aller-retour sur une suite pop en mineur.', chords: 'Am F C G', notes: pluckAll('Am F C G', 'p i m a m i m i') }
 ]
+
+// Trying a guitar in a shop: steps to play in this order. listen: what to check.
+// type: which kind of exercise it looks like ('look': nothing to play).
+const TEST = [
+  {
+    name: 'Regarder et accorder', type: 'look', hint: 'Accorde-la toujours avant de juger, ou demande au vendeur.',
+    listen: ['Les mécaniques tournent sans à-coups et l’accord tient.', 'Le manche est droit, vu depuis la tête.', 'Glisse la main le long du manche : les frettes n’accrochent pas.', 'Assis, elle est confortable et ne pique pas du nez.']
+  },
+  {
+    name: 'Cordes à vide', type: 'fingers', hint: 'Une corde à la fois, en laissant sonner. À la fin, compare la plus grave et la plus aiguë.',
+    notes: '6:0 5:0 4:0 3:0 2:0 1:0 6:0 1:0',
+    listen: ['Graves : ronds et nets, pas brouillons.', 'Médiums : présents, pas étouffés.', 'Aigus : clairs, pas criards.', 'Aucune corde ne sonne plus fort que les autres.', 'La note dure longtemps.']
+  },
+  {
+    name: 'Bas du manche', type: 'fingers', hint: 'Cases 1 2 3 4, un doigt par case, lentement.',
+    notes: across([6, 5, 4, 3, 2, 1], [1, 2, 3, 4]),
+    listen: ['Aucune note ne frise (bruit de métal).', 'La case 1 ne demande pas trop de force.', 'La largeur du manche convient à ta main.']
+  },
+  {
+    name: 'Haut du manche', type: 'fingers', hint: 'Cases 9 10 11 12, un doigt par case, lentement.',
+    notes: across([6, 5, 4, 3, 2, 1], [9, 10, 11, 12]),
+    listen: ['Les cordes ne sont pas trop hautes : appuyer reste facile.', 'Aucune note ne frise ni ne s’éteint.', 'Les aigus gardent du corps.']
+  },
+  {
+    name: 'Justesse', type: 'fingers', hint: 'Chaque corde à vide, puis case 12 : la même note, plus aiguë.',
+    notes: '6:0 6:12 5:0 5:12 4:0 4:12 3:0 3:12 2:0 2:12 1:0 1:12 6:0 6:12 1:0 1:12',
+    listen: ['Les deux notes sont d’accord. En cas de doute, vérifie avec l’accordeur.', 'Si c’est faux partout, demande un réglage ou des cordes neuves avant de juger.']
+  },
+  {
+    name: 'Accords ouverts', type: 'chords', hint: 'Un seul coup lent par accord, et écoute jusqu’au silence.', chords: 'Em C G D',
+    listen: ['On distingue chaque note dans l’accord.', 'Les notes se mélangent bien, sans qu’une corde domine.', 'Mi m · Em et Sol · G : les graves ont de la profondeur.', 'Ré · D : les aigus brillent.', 'Tu sens la caisse vibrer contre toi.']
+  },
+  {
+    name: 'Barré', type: 'chords', hint: 'Ne juge pas ton niveau : compare l’effort avec ta guitare.', chords: 'F C',
+    listen: ['Le barré sonne sans forcer plus que d’habitude.', 'La forme du manche convient à ton pouce.']
+  },
+  {
+    name: 'Doux puis fort', type: 'strum', hint: 'Ce rythme très doucement, puis de plus en plus fort.', strokes: 'B.BH.HBH', chords: 'G',
+    listen: ['Jouée doucement, elle a déjà un beau son.', 'Jouée fort, elle reste nette et ne sature pas.', 'La différence entre les deux est grande.']
+  },
+  {
+    name: 'Arpège aux doigts', type: 'picking', hint: 'Sans médiator, en laissant sonner.', chords: 'Am C',
+    notes: pluckAll('Am C', 'p i m a m i m i'),
+    listen: ['Elle répond même quand tu joues doucement.', 'Tes doigts ont assez de place entre les cordes.', 'La basse ne couvre pas les aigus.']
+  },
+  {
+    name: 'Mélodie', type: 'fingers', hint: 'La pentatonique de La m · Am. Fais durer certaines notes et vibrer la corde.',
+    notes: FINGERS.find(f => f.name === 'Pentatonique de La m · Am').notes,
+    listen: ['La main glisse bien le long du manche.', 'Les notes seules chantent, même sur la corde aiguë.', 'Tirer un peu sur la corde reste facile.']
+  },
+  {
+    name: 'Ton morceau', type: 'look', hint: 'Celui que tu connais le mieux, sans réfléchir.',
+    listen: ['Tu oublies la guitare et tu as envie de continuer.', 'Rejoue-le sur une ou deux autres guitares, dont une plus chère et une moins chère.', 'Fais jouer le vendeur et écoute de face : le son est différent.', 'Demande si le réglage est compris dans le prix.']
+  }
+]

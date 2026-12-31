@@ -1,4 +1,5 @@
 // Puzzles from the lichess database (CC0): [id, fen, moves, rating, themes].
+offline('puzzles.json')
 // The first move is the opponent's, then the player and the opponent alternate.
 const THEMES = {
   mateIn1: 'Mat en 1', mateIn2: 'Mat en 2', mateIn3: 'Mat en 3', backRankMate: 'Mat du couloir',

@@ -1,4 +1,5 @@
-const PITCHY = 'https://cdn.jsdelivr.net/npm/pitchy@4/+esm'
+const PITCHY = '../vendor/pitchy.js'
+offline(PITCHY, '../vendor/fft.js')
 const NOTES = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si']
 const LETTERS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 const STRINGS = [40, 45, 50, 55, 59, 64] // guitar strings as MIDI note numbers: E2 A2 D3 G3 B3 E4

@@ -18,3 +18,11 @@ Web/Mobile app of the Mouton / Cabillic family.
 ## Run locally
 
 ```python3 -m http.server 8000```
+
+## Test
+
+```node --test``` (Node 24 and Chrome, nothing to install)
+
+## Licence
+
+[GPL-3.0](LICENSE). Includes the work of others, see [CREDITS.md](CREDITS.md).

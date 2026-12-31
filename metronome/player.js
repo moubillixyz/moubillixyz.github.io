@@ -12,6 +12,11 @@ const SOUNDS = {
   kick: [2, 1], 'caisse-claire': [2, 0.55], charley: [2, 0.24]
 }
 const SOUNDS_URL = new URL('sounds/', document.currentScript.src)
+const FILES = Object.entries(SOUNDS).flatMap(([name, [n]]) => Array.from({ length: n }, (_, i) => name + (i + 1))) // 'grave1', 'grave2'...
+offline(...FILES.map(soundUrl))
+
+function soundUrl (file) { return new URL(file + '.flac', SOUNDS_URL) }
+
 const HIT = { X: 1, x: 0.65, o: 0.35 } // loudness of each character in a track
 const AHEAD = 0.15 // seconds scheduled in advance
 
@@ -50,9 +55,8 @@ const player = {
       this.out.connect(limiter).connect(this.ctx.destination)
     }
     this.setVolume(volume)
-    const names = Object.entries(SOUNDS).flatMap(([name, [n]]) => Array.from({ length: n }, (_, i) => name + (i + 1)))
-    await Promise.all(names.filter(n => !this.buffers[n]).map(async n => {
-      this.buffers[n] = await this.ctx.decodeAudioData(await (await fetch(new URL(n + '.flac', SOUNDS_URL))).arrayBuffer())
+    await Promise.all(FILES.filter(n => !this.buffers[n]).map(async n => {
+      this.buffers[n] = await this.ctx.decodeAudioData(await (await fetch(soundUrl(n))).arrayBuffer())
     }))
     await this.ctx.resume()
   },

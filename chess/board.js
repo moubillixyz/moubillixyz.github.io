@@ -1,7 +1,8 @@
 // Shared by the chess pages: chess.js, the board state and moving pieces by tapping.
-const CHESS = 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm'
+const CHESS = new URL('../vendor/chess.js', document.currentScript.src)
 const PIECES = new URL('pieces/', document.currentScript.src) // RhosGFX (CC0), turned to greys
 const FILES = 'abcdefgh'
+offline(CHESS, ...['w', 'b'].flatMap(c => [...'kqrbnp'].map(p => piece(c, p))))
 
 // The chess.js game lives outside Alpine: its private fields don't work through Alpine's reactive proxy.
 let game

@@ -58,7 +58,9 @@ function words () {
       this.ready = false
       const lang = this.data.lang
       if (!LISTS[lang]) {
-        const json = await (await fetch('data/' + lang + '.json')).json()
+        const file = 'data/' + lang + '.json'
+        offline(file)
+        const json = await (await fetch(file)).json()
         LISTS[lang] = { answers: json.answers.split(' '), words: new Set(json.words.split(' ')) }
       }
       if (!this.data.games[lang]) this.start()

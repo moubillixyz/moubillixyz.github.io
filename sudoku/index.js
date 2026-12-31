@@ -1,4 +1,5 @@
-const QQWING = 'https://cdn.jsdelivr.net/npm/qqwing@1.3.4/+esm'
+const QQWING = '../vendor/qqwing.js'
+offline(QQWING)
 // id: key of saved games and stats. qqwing: QQWing difficulty code. givens: clues added to reach this count.
 const LEVELS = [
   { id: 1, name: 'Très facile', qqwing: 1, givens: 38 },

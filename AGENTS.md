@@ -4,7 +4,7 @@ Family app (PWA) and a playground for children learning to code. Code must stay 
 
 ## Principles
 
-- Minimalist all the way: no build step, no dependencies beyond Alpine.js and Tailwind from a CDN.
+- Minimalist all the way: no build step, no dependencies beyond Alpine.js, Tailwind and the few libraries in `vendor/`. Nothing is loaded from another site.
 - No verbosity, in code or in text. Straight to the point.
 - Each page is an independent micro-app in its own folder. A page may diverge from these rules when there is a reason.
 - Mobile first. Functionality first, nothing in excess.
@@ -13,16 +13,21 @@ Family app (PWA) and a playground for children learning to code. Code must stay 
 ## Shared core (keep it tiny)
 
 - `core.css`: theme, base element styles. Pages add Tailwind utilities on top.
-- `core.js`: service worker registration, `store`, `$store.profile`.
-- `sw.js`: offline cache.
+- `core.js`: service worker registration, `offline`, `store`, `$store.profile`.
+- `sw.js`: offline cache. A page is kept when first opened.
 - Data: `store.get(key, fallback)` / `store.set(key, value)`, JSON in localStorage under the `mbx:` prefix, one key per page. The profile page downloads/restores everything.
 
 ## New page
 
 - Folder with an `index.html`, head copied from `tuner/index.html`.
 - Link on the home page. A sub-page (e.g. `chess/puzzles/`) is linked only from its parent page.
-- Files added to `PRECACHE` in `sw.js`, and `CACHE` version bumped.
+- Files loaded later by the code (data, sounds, `import()`) declared with `offline(...)`.
+- What proves that the page works added to `USES` in `tests/pages.test.js`.
+
+## Tests
+
+- `node --test` (Node 24 and Chrome, nothing to install). Opens every page, online then offline.
 
 ## Agents
 
-- No other agent files, docs or tooling.
+- No other agent files. Docs and tooling stay minimal.

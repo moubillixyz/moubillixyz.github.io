@@ -1,6 +1,7 @@
 // Coach: Stockfish judges a move and explains what goes wrong.
 // Engine: Stockfish.js lite single-threaded (GPL-3, see engine/Copying.txt), run in a web worker.
 const ENGINE = new URL('engine/stockfish-19-lite-single.js', document.currentScript.src)
+offline(ENGINE, ENGINE.href.replace('.js', '.wasm'))
 const NAMES = { p: 'un pion', n: 'un cavalier', b: 'un fou', r: 'une tour', q: 'la dame', k: 'le roi' }
 const PIECE_NAMES = { p: 'pion', n: 'cavalier', b: 'fou', r: 'tour', q: 'dame', k: 'roi' }
 let worker

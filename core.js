@@ -2,6 +2,21 @@
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js', document.currentScript.src))
 
+// Keep files on the device, so that the page opens again without network.
+// The files written in the HTML are kept automatically. A page calls this for the ones it loads later.
+let saving = 0
+async function offline (...files) {
+  if (!('serviceWorker' in navigator)) return
+  saving++
+  const { active } = await navigator.serviceWorker.ready
+  const { port1, port2 } = new MessageChannel()
+  port1.onmessage = () => saving--
+  active.postMessage(files.map(f => new URL(f, location.href).href), [port2])
+}
+window.addEventListener('load', () => {
+  offline(location.pathname, ...[...document.querySelectorAll('script[src], link[href]')].map(e => e.src || e.href))
+})
+
 // Data of all pages: JSON in localStorage, keys prefixed with "mbx:".
 const store = {
   prefix: 'mbx:',

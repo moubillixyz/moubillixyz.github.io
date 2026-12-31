@@ -1,28 +1,44 @@
-# app.moubillixyz
+# Moubillixyz
 
-Web/Mobile app of the Mouton / Cabillic family.
+<!-- Same content as about/index.html: change both together. -->
 
-## Architecture
+A few simple tools and games in one small app: [app.moubilli.xyz](https://app.moubilli.xyz). We are a family, we built it for ourselves, and we like it. Letting you use it costs us nothing.
 
-- minimalist web development, only very lightweight frameworks
-- no db, no server, everything is on the device
-- a [PWA](https://fr.wikipedia.org/wiki/Progressive_web_app), meaning a website than can be installed as a mobile app
-- installed through a simple Web access but can be used offline afterward, updated implicitly when network is available
-- deployed through [gh-pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) the free github static Web hosting solution
+## Principles
 
-## Toolsets
+- **Your attention is not the product.** Nothing is. No ads, no notifications, nothing to keep you here. Open a page, use it, leave.
+- **Your data stays with you.** No account, no server of ours, no tracking. What you enter is stored in your browser, and only there: save a copy from the profile page. GitHub hosts the files and, like any web host, sees the address of the devices that download them.
+- **Nothing is hidden.** The code you can read is the code that runs, without any build step. The libraries we use are included, and nothing is loaded from another site.
+- **Small.** A page is downloaded when you first open it, then works without network.
+- **Easy on the eye.** Dark, plain and quiet.
+- **Free.** No price, no paid version. At most a donation button one day.
 
-- [Alpine.js](https://alpinejs.dev/)
-- [tailwindcss](https://tailwindcss.com/)
+## Feel free to
 
-## Run locally
+- **Use it.** It is a web address. Add it to your home screen and it behaves like an app.
+- **Learn from it.** It is also where our children learn to code. The pages are short and independent: open one, change it, see what happens.
+- **Adapt it.** Fork the project, remove what you don't need, add your own pages, and publish it for free with [GitHub Pages](https://docs.github.com/en/pages). It can become your family's app. Delete `CNAME`, or put your own domain name in it.
+- **Contribute.** Fixes are welcome. For a new page, let's talk first: we keep this app small, and your own fork may be a better home for it.
 
-```python3 -m http.server 8000```
+## Made with AI, openly
 
-## Test
+The first version was written by hand. Since December 2026, nearly all the code has been written by an AI agent, Claude Code. The texts too, including this one.
 
-```node --test``` (Node 24 and Chrome, nothing to install)
+A person decides what gets built, uses it, and asks for changes until it is right. The commits written with AI say so.
+
+We know that many people distrust AI-made software, often with good reason. So don't take our word for it: the code is short and public, automated tests open every page, and most of the app was made because one of us needed it.
+
+AI can still be wrong, and so can we. If you find a mistake, [tell us](https://github.com/moubillixyz/moubillixyz.github.io/issues).
+
+There is no AI inside the app, and nothing you enter is sent to one. The chess coach is Stockfish, a chess engine that runs on your device.
+
+## For developers
+
+HTML, CSS and JavaScript, with [Alpine.js](https://alpinejs.dev/) and [Tailwind CSS](https://tailwindcss.com/). The rules of the project are in [AGENTS.md](AGENTS.md).
+
+- Run: `python3 -m http.server 8000`
+- Test: `node --test` (Node 24 and Chrome, nothing to install)
 
 ## Licence
 
-[GPL-3.0](LICENSE). Includes the work of others, see [CREDITS.md](CREDITS.md).
+[GPL-3.0](LICENSE). The work of others we rely on: [CREDITS.md](CREDITS.md).

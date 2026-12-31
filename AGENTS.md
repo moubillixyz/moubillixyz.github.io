@@ -24,6 +24,10 @@ Family app (PWA) and a playground for children learning to code. Code must stay 
 - Files loaded later by the code (data, sounds, `import()`) declared with `offline(...)`.
 - What proves that the page works added to `USES` in `tests/pages.test.js`.
 
+## About page
+
+- `about/index.html` and `README.md` say the same things: change both together.
+
 ## Tests
 
 - `node --test` (Node 24 and Chrome, nothing to install). Opens every page, online then offline.

@@ -4,7 +4,7 @@ function calculator () {
 
   // Display uses the French decimal comma, numbers use a dot.
   const val = s => parseFloat(s.replace(',', '.'))
-  const fmt = n => !isFinite(n) ? 'Erreur' : String(parseFloat(n.toPrecision(12))).replace('.', ',')
+  const fmt = n => !Number.isFinite(n) ? 'Erreur' : String(parseFloat(n.toPrecision(12))).replace('.', ',')
 
   return {
     display: '0',
@@ -82,7 +82,7 @@ function calculator () {
         this.acc = n
       } else if (this.op) {
         this.acc = this.calc(this.acc, this.op, n)
-        if (!isFinite(this.acc)) return this.error()
+        if (!Number.isFinite(this.acc)) return this.error()
       }
       this.display = fmt(this.acc)
       this.op = next
@@ -94,7 +94,7 @@ function calculator () {
       if (!this.op) { this.fresh = true; return }
       if (this.fresh) return // nothing typed after the operator
       const result = this.calc(this.acc, this.op, val(this.display))
-      if (!isFinite(result)) return this.error()
+      if (!Number.isFinite(result)) return this.error()
       this.display = fmt(result)
       this.acc = null
       this.op = null

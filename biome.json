@@ -1,0 +1,13 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": { "includes": ["**/*.js", "**/*.css", "**/*.json", "!vendor", "!chess/engine", "!words/data", "!chess/puzzles/puzzles.json"] },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "rules": {
+      "correctness": { "noUnusedVariables": "off", "noUnusedFunctionParameters": "off" },
+      "style": { "useTemplate": "off" },
+      "suspicious": { "useIterableCallbackReturn": "off", "noAssignInExpressions": "off" }
+    }
+  }
+}

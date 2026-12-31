@@ -46,3 +46,24 @@ test('chess: every puzzle solution is legal', async () => {
     for (const m of moves.split(' ')) game.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] })
   }
 })
+
+test('calculator', () => {
+  const { calculator } = runInNewContext(read('calculator/index.js') + '\n;({ calculator })')
+  // Types keys, e.g. '1,5+2='.
+  const type = keys => {
+    const c = calculator()
+    for (const k of keys) {
+      if (/\d/.test(k)) c.digit(k)
+      else if (k === ',') c.point()
+      else if (k === '=') c.equals()
+      else if (k === '%') c.percent()
+      else c.operator(k)
+    }
+    return c.display
+  }
+  assert.equal(type('1,5+2='), '3,5')
+  assert.equal(type('0,1+0,2='), '0,3')
+  assert.equal(type('2+3×4='), '20') // one operation at a time, like a pocket calculator
+  assert.equal(type('200×10%='), '20')
+  assert.equal(type('5÷0='), 'Erreur')
+})

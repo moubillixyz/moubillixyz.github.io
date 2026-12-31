@@ -38,6 +38,7 @@ HTML, CSS and JavaScript, with [Alpine.js](https://alpinejs.dev/) and [Tailwind 
 
 - Run: `python3 -m http.server 8000`
 - Test: `node --test` (Node 24 and Chrome, nothing to install)
+- Look for likely bugs: `npx @biomejs/biome@2.6.12 lint`
 
 ## Licence
 

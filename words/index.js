@@ -82,7 +82,7 @@ function words () {
 
     // A new word. Leaving a game already started counts as lost.
     start () {
-      if (this.game && this.game.guesses.length && !this.over) this.stats.played++
+      if (this.game?.guesses.length && !this.over) this.stats.played++
       const answers = LISTS[this.data.lang].answers
       this.data.games[this.data.lang] = { answer: answers[Math.floor(Math.random() * answers.length)], guesses: [] }
       this.typed = this.answer[0]

@@ -31,6 +31,8 @@ Family app (PWA) and a playground for children learning to code. Code must stay 
 ## Tests
 
 - `node --test` (Node 24 and Chrome, nothing to install). Opens every page, online then offline.
+- `npx @biomejs/biome@2.6.12 lint --error-on-warnings`: finds likely bugs, not style.
+- Both run on GitHub at each push. Run them before committing.
 
 ## Agents
 

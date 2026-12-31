@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flashcards - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+<body x-data="flashcards()">
+  <main>
+    <a href="../" class="no-underline text-2xl">← Flashcards</a>
+
+    <!-- Liste des decks et création -->
+    <div x-show="mode === 'decks'">
+      <h2>Nouveau deck</h2>
+      <form x-on:submit.prevent="addDeck()">
+        <label class="block"><span class="dim">Nom</span>
+          <input type="text" required maxlength="60" enterkeyhint="done" x-model="deckName">
+        </label>
+        <button class="w-full mt-3">Créer le deck</button>
+      </form>
+
+      <h2>Decks</h2>
+      <p x-show="!data.decks.length" class="dim">Aucun deck pour l'instant.</p>
+      <template x-for="deck in data.decks" :key="deck.id">
+        <div class="flex items-center gap-3 border-b border-[var(--line)]">
+          <a href="#" class="flex-1 py-2 no-underline" x-on:click.prevent="open(deck)">
+            <span class="text-xl" x-text="deck.name"></span>
+            <span class="block dim text-sm" x-text="deckSummary(deck)"></span>
+          </a>
+          <button class="text-sm" x-on:click="removeDeck(deck)">Supprimer</button>
+        </div>
+      </template>
+    </div>
+
+    <!-- Un deck : ses cartes -->
+    <div x-show="mode === 'deck'" x-cloak>
+      <p class="mt-6"><a href="#" x-on:click.prevent="mode = 'decks'">← Decks</a></p>
+
+      <template x-if="currentDeck">
+        <div>
+          <h1 x-text="currentDeck.name"></h1>
+          <div class="flex items-center gap-4">
+            <p class="flex-1 dim" x-text="deckSummary(currentDeck)"></p>
+            <button x-on:click="start()" :disabled="!dueCount" class="disabled:opacity-40 disabled:cursor-default">Réviser</button>
+          </div>
+
+          <h2 x-text="form.id !== null ? 'Modifier la carte' : 'Nouvelle carte'"></h2>
+          <form x-on:submit.prevent="save()">
+            <label class="block"><span class="dim">Recto</span>
+              <input type="text" required maxlength="200" enterkeyhint="next" x-model="form.front" x-ref="front">
+            </label>
+            <label class="block mt-3"><span class="dim">Verso</span>
+              <input type="text" required maxlength="200" enterkeyhint="done" x-model="form.back">
+            </label>
+            <div class="flex gap-3 mt-4">
+              <button class="flex-1" x-text="form.id !== null ? 'Enregistrer' : 'Ajouter'"></button>
+              <button type="button" x-show="form.id !== null" x-on:click="reset()">Annuler</button>
+            </div>
+          </form>
+
+          <h2 x-show="deckCards.length">Cartes</h2>
+          <div x-show="deckCards.length">
+            <template x-for="card in deckCards" :key="card.id">
+              <div class="flex items-center gap-3 py-2 border-b border-[var(--line)]">
+                <div class="flex-1 min-w-0">
+                  <p class="truncate" x-text="card.front"></p>
+                  <p class="truncate dim text-sm" x-text="card.back"></p>
+                  <p class="dim text-xs" x-text="status(card)"></p>
+                </div>
+                <button class="text-sm" x-on:click="edit(card)">Modifier</button>
+                <button class="text-sm" x-on:click="remove(card)">Supprimer</button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Révision -->
+    <div x-show="mode === 'review'" x-cloak>
+      <div class="flex items-center gap-4 mt-6" x-show="queue.length">
+        <p class="flex-1 dim" x-text="queue.length + ' à réviser'"></p>
+        <button class="text-sm" x-on:click="mode = 'deck'">Arrêter</button>
+      </div>
+
+      <!-- Sens de la question -->
+      <div class="grid grid-cols-2 gap-2 mt-3 text-sm" x-show="queue.length">
+        <button :class="{ on: !reverse }" x-on:click="reverse = false; revealed = false">Recto → Verso</button>
+        <button :class="{ on: reverse }" x-on:click="reverse = true; revealed = false">Verso → Recto</button>
+      </div>
+
+      <template x-if="current">
+        <div>
+          <div class="border border-[var(--dim)] px-4 py-6 mt-3 min-h-40 flex flex-col justify-center text-center">
+            <p class="text-2xl whitespace-pre-line break-words" x-text="question"></p>
+            <template x-if="revealed">
+              <div>
+                <div class="border-t border-[var(--line)] my-4"></div>
+                <p class="text-xl dim whitespace-pre-line break-words" x-text="answer"></p>
+              </div>
+            </template>
+          </div>
+
+          <button x-show="!revealed" class="w-full mt-4" x-on:click="revealed = true">Afficher la réponse</button>
+
+          <div x-show="revealed" x-cloak class="grid grid-cols-4 gap-2 mt-4 text-sm">
+            <button class="w-full py-2 px-1" x-on:click="grade('again')">À revoir<span class="block dim" x-text="next('again')"></span></button>
+            <button class="w-full py-2 px-1" x-on:click="grade('hard')">Difficile<span class="block dim" x-text="next('hard')"></span></button>
+            <button class="w-full py-2 px-1" x-on:click="grade('good')">Bien<span class="block dim" x-text="next('good')"></span></button>
+            <button class="w-full py-2 px-1" x-on:click="grade('easy')">Facile<span class="block dim" x-text="next('easy')"></span></button>
+          </div>
+        </div>
+      </template>
+
+      <template x-if="!current">
+        <div class="text-center mt-8">
+          <p>Terminé ✓</p>
+          <button class="mt-4" x-on:click="mode = 'deck'">Retour aux cartes</button>
+        </div>
+      </template>
+    </div>
+  </main>
+</body>
+</html>

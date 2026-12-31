@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculatrice - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+<body x-data="calculator()">
+  <main>
+    <a href="../" class="no-underline text-2xl">← Calculatrice</a>
+
+    <div class="flex gap-3 text-xl mt-6">
+      <!-- Chiffres : 3 × 3, puis la rangée 0 , ± -->
+      <div class="grid flex-[3] grid-cols-3 gap-2">
+        <button class="w-full py-4" x-on:click="digit('7')">7</button>
+        <button class="w-full py-4" x-on:click="digit('8')">8</button>
+        <button class="w-full py-4" x-on:click="digit('9')">9</button>
+
+        <button class="w-full py-4" x-on:click="digit('4')">4</button>
+        <button class="w-full py-4" x-on:click="digit('5')">5</button>
+        <button class="w-full py-4" x-on:click="digit('6')">6</button>
+
+        <button class="w-full py-4" x-on:click="digit('1')">1</button>
+        <button class="w-full py-4" x-on:click="digit('2')">2</button>
+        <button class="w-full py-4" x-on:click="digit('3')">3</button>
+
+        <button class="w-full py-4" x-on:click="sign()">±</button>
+        <button class="w-full py-4" x-on:click="digit('0')">0</button>
+        <button class="w-full py-4" x-on:click="point()">,</button>
+      </div>
+
+      <!-- Symboles sur le côté -->
+      <div class="grid flex-[2] grid-cols-2 gap-2">
+        <button class="w-full py-4" x-on:click="clear()">C</button>
+        <button class="w-full py-4" x-on:click="back()">⌫</button>
+        <button class="w-full py-4" x-on:click="percent()">%</button>
+        <button class="w-full py-4" :class="{ on: op === '÷' }" x-on:click="operator('÷')">÷</button>
+        <button class="w-full py-4" :class="{ on: op === '×' }" x-on:click="operator('×')">×</button>
+        <button class="w-full py-4" :class="{ on: op === '−' }" x-on:click="operator('−')">−</button>
+        <button class="w-full py-4" :class="{ on: op === '+' }" x-on:click="operator('+')">+</button>
+        <button class="w-full py-4" x-on:click="equals()">=</button>
+      </div>
+    </div>
+
+    <!-- Résultat -->
+    <div class="border border-[var(--dim)] px-4 py-3 mt-4 text-right">
+      <p class="text-sm dim h-6" x-text="pending"></p>
+      <p class="text-4xl sm:text-5xl tabular-nums break-all leading-tight" x-text="display"></p>
+    </div>
+  </main>
+</body>
+</html>

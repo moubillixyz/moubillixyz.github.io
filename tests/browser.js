@@ -8,15 +8,16 @@ import { extname, join, normalize } from 'node:path'
 const ROOT = join(import.meta.dirname, '..')
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm' }
 
-// Serves the app in a subfolder, like a fork published on name.github.io/app/.
-export async function serve () {
+// Serves the app in a subfolder, like a fork published on name.github.io/app/. `extra`: files added for a test, name -> content.
+export async function serve (extra = {}) {
   const server = createServer(async (req, res) => {
     try {
       let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname))
       if (!path.startsWith('/app/')) throw new Error('outside of the app')
       path = path.slice(5)
       if (path === '' || path.endsWith('/')) path += 'index.html'
-      const body = await readFile(join(ROOT, path))
+      if (!extname(path)) return res.writeHead(301, { location: '/app/' + path + '/' }).end() // as GitHub Pages does
+      const body = extra[path] ?? await readFile(join(ROOT, path))
       res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(body)
     } catch {
       res.writeHead(404).end()
@@ -73,19 +74,26 @@ export async function launch () {
       const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId })
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
       const problems = []
+      const dialogs = [] // texts of alert() and confirm(), always accepted
       let loaded
       listeners[sessionId] = (method, p) => {
         if (method === 'Page.loadEventFired') loaded?.()
         if (method === 'Runtime.exceptionThrown') problems.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text)
         if (method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(p.type)) problems.push(p.args.map(a => a.value ?? a.description).join(' '))
+        if (method === 'Log.entryAdded' && p.entry.level === 'error') problems.push(p.entry.text + ' ' + (p.entry.url || ''))
+        if (method === 'Page.javascriptDialogOpening') {
+          dialogs.push(p.message)
+          send('Page.handleJavaScriptDialog', { accept: true }, sessionId)
+        }
         if (method === 'Network.requestWillBeSent' && /^http/.test(p.request.url) && !p.request.url.startsWith(appUrl)) problems.push('external request: ' + p.request.url)
         if (method === 'Network.loadingFailed' && !p.canceled) problems.push('failed request: ' + p.type + ' ' + p.errorText)
         if (method === 'Network.responseReceived' && p.response.status >= 400) problems.push(p.response.status + ' ' + p.response.url)
       }
-      for (const domain of ['Page', 'Runtime', 'Network']) await send(domain + '.enable', {}, sessionId)
+      for (const domain of ['Page', 'Runtime', 'Network', 'Log']) await send(domain + '.enable', {}, sessionId)
 
       return {
         problems,
+        dialogs,
         async open (path) {
           const load = new Promise(resolve => { loaded = resolve })
           const { errorText } = await send('Page.navigate', { url: appUrl + path }, sessionId)

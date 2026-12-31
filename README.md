@@ -8,7 +8,7 @@ A few simple tools and games in one small app: [app.moubilli.xyz](https://app.mo
 
 - **Your attention is not the product.** Nothing is. No ads, no notifications, nothing to keep you here. Open a page, use it, leave.
 - **Your data stays with you.** No account, no server of ours, no tracking. What you enter is stored in your browser, and only there: save a copy from the profile page. GitHub hosts the files and, like any web host, sees the address of the devices that download them.
-- **Nothing is hidden.** The code you can read is the code that runs, without any build step. The libraries we use are included, and nothing is loaded from another site.
+- **Nothing is hidden.** The code you can read is the code that runs, without any build step. The libraries we use are included, and nothing is loaded from another site. How we protect your data, and the limits: [SECURITY.md](SECURITY.md).
 - **Small.** A page is downloaded when you first open it, then works without network.
 - **Easy on the eye.** Dark, plain and quiet.
 - **Free.** No price, no paid version. At most a donation button one day.
@@ -17,7 +17,7 @@ A few simple tools and games in one small app: [app.moubilli.xyz](https://app.mo
 
 - **Use it.** It is a web address. Add it to your home screen and it behaves like an app.
 - **Learn from it.** It is also where our children learn to code. The pages are short and independent: open one, change it, see what happens.
-- **Adapt it.** Fork the project, remove what you don't need, add your own pages, and publish it for free with [GitHub Pages](https://docs.github.com/en/pages). It can become your family's app. Delete `CNAME`, or put your own domain name in it.
+- **Adapt it.** Fork the project, remove what you don't need, add your own pages, and publish it for free with [GitHub Pages](https://docs.github.com/en/pages). It can become your family's app. Delete `CNAME`, or put your own domain name in it. Projects under the same `name.github.io` share their saved data: prefer a separate account or a domain name.
 - **Contribute.** Fixes are welcome. For a new page, let's talk first: we keep this app small, and your own fork may be a better home for it.
 
 ## Made with AI, openly

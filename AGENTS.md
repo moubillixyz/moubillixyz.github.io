@@ -24,6 +24,12 @@ Family app (PWA) and a playground for children learning to code. Code must stay 
 - Files loaded later by the code (data, sounds, `import()`) declared with `offline(...)`.
 - What proves that the page works added to `USES` in `tests/pages.test.js`.
 
+## Security
+
+- The Content Security Policy is the same in every page and in `sw.js`. Never loosen it for one page.
+- `vendor/`: never edit. To update, see `SECURITY.md`.
+- Show text with `x-text`. `x-html` only for content made by our own code, never for what a user typed or restored.
+
 ## About page
 
 - `about/index.html` and `README.md` say the same things: change both together.

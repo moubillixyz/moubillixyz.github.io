@@ -44,7 +44,7 @@ for (const page of pages) {
     try {
       const tab = await chrome.visitor(server.url)
       await use(tab, page)
-      await tab.until('saving === 0') // all the files of the page are kept for offline use
+      await tab.until('navigator.serviceWorker.controller && saving === 0') // all the files of the page are kept for offline use
       server.stop()
       await use(tab, page)
       assert.deepEqual(tab.problems, [])
@@ -53,3 +53,17 @@ for (const page of pages) {
     }
   })
 }
+
+test('an address without the final slash', async () => {
+  const server = await serve()
+  try {
+    const tab = await chrome.visitor(server.url)
+    await use(tab, 'weight/')
+    await tab.until('navigator.serviceWorker.controller && saving === 0')
+    await use(tab, 'weight')
+    assert.equal(await tab.run('location.pathname'), '/app/weight/')
+    assert.deepEqual(tab.problems, [])
+  } finally {
+    server.stop()
+  }
+})

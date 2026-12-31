@@ -43,7 +43,10 @@ const store = {
   },
 
   async restore (file) {
-    const data = JSON.parse(await file.text())
+    let data
+    try { data = JSON.parse(await file.text()) } catch { /* not JSON: refused below */ }
+    const isObject = v => v?.constructor === Object
+    if (!isObject(data) || !isObject(data.profile)) return alert('Ce fichier n’est pas une sauvegarde de cette appli.') // every backup has a profile
     if (!confirm('Remplacer toutes les données de cet appareil ?')) return
     this.keys().forEach(k => localStorage.removeItem(this.prefix + k))
     Object.entries(data).forEach(([k, v]) => this.set(k, v))

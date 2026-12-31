@@ -6,6 +6,11 @@
 
 const CACHE = 'mbx ' + self.registration.scope // one cache per app, as several may share a domain
 
+// What the browser allows: only our own files, so that hostile code cannot send your data to another site.
+// Each page has the same text in its HTML, for the first visit. Here it also covers the workers (chess engine).
+// 'unsafe-eval' is needed by Alpine, 'unsafe-inline' (styles only) by Tailwind.
+const POLICY = "default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'"
+
 const PRECACHE = [
   './',
   './manifest.json',
@@ -53,23 +58,20 @@ self.addEventListener('fetch', (event) => {
           const copy = response.clone()
           caches.open(CACHE).then((cache) => cache.put(request, copy))
         }
-        return response
+        return protect(response)
       })
       .catch(() =>
         caches.match(request, { ignoreSearch: true })
           .then((cached) => cached || (request.mode === 'navigate' && caches.match('./')))
-          .then((cached) => (cached ? cleanRedirect(cached) : Response.error()))
+          .then((cached) => (cached ? protect(cached) : Response.error()))
       )
   )
 })
 
-// Browsers refuse a redirected response as the answer to a navigation
-// (e.g. /profile cached after a redirect to /profile/), so strip the flag.
-function cleanRedirect (response) {
-  if (!response.redirected) return response
-  return response.blob().then((body) => new Response(body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers: response.headers
-  }))
+// The same response with the policy added.
+function protect (response) {
+  if (!response.status) return response // a redirect that the browser follows by itself
+  const headers = new Headers(response.headers)
+  headers.set('Content-Security-Policy', POLICY)
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }

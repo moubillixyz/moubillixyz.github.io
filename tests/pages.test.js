@@ -9,9 +9,14 @@ const data = 'Alpine.$data(document.querySelector("[x-data]"))'
 
 // What proves that a page works: code to run once it is open, then a condition to wait for.
 const USES = {
+  'calculator/': { run: `for (const k of ['1', '2', '*', '3', '=']) dispatchEvent(new KeyboardEvent('keydown', { key: k }))`, until: `${data}.display === '36'` },
   'chess/': { until: `document.querySelectorAll('.board img').length === 32` },
   'chess/openings/': { until: `${data}.line && ${data}.positions.e4.length > 0` },
   'chess/puzzles/': { until: `document.querySelectorAll('.board img').length > 2 && analyse('8/8/8/8/8/4k3/4p3/4K3 w - - 0 1', 1).then(() => true)` },
+  'flashcards/': {
+    run: `(d => { d.deckName = 'Test'; d.addDeck(); d.form.front = 'chat'; d.form.back = 'cat'; d.save(); d.start() })(${data})`,
+    until: `${data}.question === 'chat'`
+  },
   'guitar/': { run: 'player.load(0)', until: `player.buffers.kick1` },
   'metronome/': { run: 'player.load(0)', until: `player.buffers.kick1` },
   'sudoku/': { run: `${data}.data.game = null; void ${data}.newGame(1)`, until: `!${data}.busy && ${data}.game?.values.length === 81` },

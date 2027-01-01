@@ -24,6 +24,7 @@ const USES = {
     until: `document.querySelector('main').innerText.includes('8 × 10 kg')`
   },
   'sudoku/': { run: `${data}.data.game = null; void ${data}.newGame(1)`, until: `!${data}.busy && ${data}.game?.values.length === 81` },
+  'timer3x3/': { run: `(d => { d.start(); d.stop() })(${data})`, until: `${data}.solves.length > 0 && ${data}.scramble` },
   'tuner/': { run: `${data}.start()`, until: `${data}.on` },
   'words/': { until: `${data}.ready` }
 }

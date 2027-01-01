@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sport - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./index.js"></script>
+  <script src="../vendor/tailwind.js"></script>
+  <script src="../vendor/alpine.js" defer></script>
+</head>
+<body x-data="sport()">
+  <main>
+    <a href="../" class="no-underline text-2xl">← Sport</a>
+
+    <form class="mt-4" x-on:submit.prevent="save()">
+      <div class="flex gap-3">
+        <label class="flex-1 min-w-0"><span class="dim">Date</span>
+          <input type="date" required x-model="form.date" :max="today()">
+        </label>
+        <label class="flex-1 min-w-0"><span class="dim">Exercice</span>
+          <select x-on:change="choose($el.value)">
+            <template x-for="e in exercises" :key="e.name">
+              <option :value="e.name" :selected="e.name === form.exercise" x-text="e.name"></option>
+            </template>
+            <option value="" :selected="!form.exercise">Autre…</option>
+          </select>
+        </label>
+      </div>
+
+      <template x-if="!exercise">
+        <div class="flex gap-3 mt-3">
+          <label class="flex-1 min-w-0"><span class="dim">Nom</span>
+            <input type="text" required maxlength="40" x-model="form.newName">
+          </label>
+          <label class="flex-1 min-w-0"><span class="dim">Paramètre (facultatif)</span>
+            <input type="text" maxlength="40" placeholder="Lest (kg)" x-model="form.newParam">
+          </label>
+        </div>
+      </template>
+
+      <div class="flex gap-3 mt-3">
+        <label class="flex-1 min-w-0"><span class="dim" x-text="exercise?.seconds ? 'Secondes' : 'Répétitions'"></span>
+          <input type="number" required min="1" inputmode="numeric" enterkeyhint="done" x-model="form.reps" x-on:focus="$el.select()">
+        </label>
+        <label class="flex-1 min-w-0" x-show="exercise?.param || form.newParam"><span class="dim" x-text="exercise?.param || form.newParam"></span>
+          <input type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" x-model="form.param" x-on:focus="$el.select()">
+        </label>
+      </div>
+
+      <div class="flex gap-3 mt-4">
+        <button class="flex-1" x-text="saved ? 'Enregistré ✓' : form.id ? 'Enregistrer' : 'Ajouter'"></button>
+        <button type="button" x-show="form.id" x-cloak x-on:click="reset()">Annuler</button>
+        <button type="button" x-show="form.id" x-cloak x-on:click="remove()">Supprimer</button>
+      </div>
+    </form>
+
+    <template x-if="record">
+      <div>
+        <h2 x-text="'Progrès · ' + exercise.name"></h2>
+        <p>Record : <span x-text="fmt(record)"></span> <span class="dim" x-text="'le ' + fmtDate(record.date)"></span></p>
+        <template x-if="chart">
+          <div>
+            <p class="text-sm dim" x-text="(exercise.seconds ? 'Secondes' : 'Répétitions') + ' par jour, 12 dernières semaines'"></p>
+            <div class="flex gap-2">
+              <div class="flex flex-col justify-between text-sm dim text-right"><span x-text="chart.max"></span><span>0</span></div>
+              <svg viewBox="0 0 296 101" class="flex-1">
+                <path d="M0 100.5H296" stroke="var(--dim)"></path>
+                <path :d="chart.bars" stroke="var(--fg)" stroke-width="2.5"></path>
+              </svg>
+            </div>
+            <div class="flex justify-between text-sm dim"><span x-text="chart.from"></span><span x-text="chart.to"></span></div>
+          </div>
+        </template>
+      </div>
+    </template>
+
+    <h2 x-show="days.length">Historique</h2>
+    <template x-for="day in days" :key="day.date">
+      <div class="py-2 border-b border-[var(--line)]">
+        <span class="dim text-sm" x-text="fmtDate(day.date)"></span>
+        <template x-for="e in day.exercises" :key="e.name">
+          <div class="flex flex-wrap items-center gap-2 py-1">
+            <span class="mr-auto" x-text="e.name"></span>
+            <template x-for="set in e.sets" :key="set.id">
+              <button class="text-sm px-2 py-1" :class="{ on: set.id === form.id }" x-on:click="edit(set)" x-text="fmt(set)"></button>
+            </template>
+          </div>
+        </template>
+      </div>
+    </template>
+  </main>
+</body>
+</html>

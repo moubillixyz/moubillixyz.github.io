@@ -19,6 +19,10 @@ const USES = {
   },
   'guitar/': { run: 'player.load(0)', until: `player.buffers.kick1` },
   'metronome/': { run: 'player.load(0)', until: `player.buffers.kick1` },
+  'sport/': {
+    run: `(d => { d.choose('Tractions lestées'); d.form.reps = '8'; d.form.param = '10'; d.save() })(${data})`,
+    until: `document.querySelector('main').innerText.includes('8 × 10 kg')`
+  },
   'sudoku/': { run: `${data}.data.game = null; void ${data}.newGame(1)`, until: `!${data}.busy && ${data}.game?.values.length === 81` },
   'tuner/': { run: `${data}.start()`, until: `${data}.on` },
   'words/': { until: `${data}.ready` }

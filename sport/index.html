@@ -80,6 +80,7 @@
     </template>
 
     <h2 x-show="days.length">Historique</h2>
+    <p x-show="days.length" class="dim text-sm">Toucher une série pour la modifier ou la supprimer.</p>
     <template x-for="day in days" :key="day.date">
       <div class="py-2 border-b border-[var(--line)]">
         <span class="dim text-sm" x-text="fmtDate(day.date)"></span>

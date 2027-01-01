@@ -3,7 +3,7 @@
 // refreshes the cache, so the app updates implicitly whenever the network is
 // available and keeps working with the last known version when it is not.
 
-const CACHE = 'moubillixyz-v20'
+const CACHE = 'moubillixyz-v23'
 
 // Files fetched at install time so the app works offline right after the first visit.
 const PRECACHE = [
@@ -37,6 +37,8 @@ const PRECACHE = [
   './calculator/index.js',
   './flashcards/',
   './flashcards/index.js',
+  './timer3x3/',
+  './timer3x3/index.js',
   './tuner/',
   './tuner/index.js',
   './metronome/',

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timer Rubik's Cube - Moubillixyz</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../core.css">
+  <script src="../core.js"></script>
+  <script src="./index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+<body x-data="timer3x3()">
+  <main>
+    <a href="../" class="no-underline text-2xl">← Timer Rubik's Cube</a>
+
+    <div class="grid grid-cols-6 gap-1 mt-4 text-sm text-center">
+      <template x-for="n in SIZES" :key="n">
+        <button type="button" :class="{ on: data.size === n }" :disabled="state === 'running'"
+                x-on:click="setSize(n)" x-text="n + '×' + n"></button>
+      </template>
+    </div>
+
+    <div class="flex flex-wrap gap-1 mt-2 text-sm">
+      <template x-for="g in groups" :key="g.id">
+        <button type="button" :class="{ on: g.id === groupId }" :disabled="state === 'running'"
+                x-on:click="setGroup(g.id)" x-text="g.name"></button>
+      </template>
+    </div>
+
+    <form class="flex gap-2 mt-2" x-on:submit.prevent="addGroup()">
+      <input type="text" class="flex-1 min-w-0" maxlength="40" placeholder="Nouveau groupe" enterkeyhint="done" x-model="groupName">
+      <button :disabled="state === 'running'">Créer</button>
+      <button type="button" x-show="groups.length > 1" :disabled="state === 'running'" x-on:click="removeGroup()">Supprimer</button>
+    </form>
+
+    <div class="h-52 mt-3 flex flex-col items-center justify-center border border-[var(--line)] select-none touch-none"
+         :class="{ on: state === 'ready', 'opacity-60': state === 'holding' }"
+         x-on:pointerdown="down($event)"
+         x-on:pointerup="up($event)"
+         x-on:pointercancel="up($event)"
+         x-on:contextmenu.prevent>
+      <span class="text-7xl font-mono tabular-nums" x-text="display"></span>
+      <span class="text-sm mt-2" x-show="state !== 'running'" x-text="hint"></span>
+    </div>
+
+    <p class="font-mono text-center text-lg mt-4 break-words" x-text="scramble"></p>
+    <button class="block mx-auto mt-2 text-sm" :disabled="state === 'running'" x-on:click="newScramble()">Autre mélange</button>
+
+    <div x-show="solves.length" x-cloak>
+      <div class="grid grid-cols-3 gap-2 text-center mt-6">
+        <div><p class="dim text-xs uppercase">Meilleur</p><p class="font-mono" x-text="best"></p></div>
+        <div><p class="dim text-xs uppercase">Moyenne</p><p class="font-mono" x-text="mean"></p></div>
+        <div><p class="dim text-xs uppercase">Temps</p><p class="font-mono" x-text="solves.length"></p></div>
+      </div>
+      <div class="grid grid-cols-4 gap-2 text-center mt-3 text-sm">
+        <div><p class="dim text-xs uppercase">Ao5</p><p class="font-mono" x-text="average(5)"></p></div>
+        <div><p class="dim text-xs uppercase">Ao12</p><p class="font-mono" x-text="average(12)"></p></div>
+        <div><p class="dim text-xs uppercase">Ao50</p><p class="font-mono" x-text="average(50)"></p></div>
+        <div><p class="dim text-xs uppercase">Ao100</p><p class="font-mono" x-text="average(100)"></p></div>
+      </div>
+
+      <h2>Temps</h2>
+      <template x-for="s in list" :key="s.id">
+        <div class="border-b border-[var(--line)]">
+          <div class="flex items-center py-2 cursor-pointer" x-on:click="selected = selected === s.id ? null : s.id">
+            <span class="font-mono text-xl flex-1" x-text="time(s)"></span>
+            <span class="dim font-mono text-sm truncate max-w-48" x-text="s.scramble"></span>
+          </div>
+          <div x-show="selected === s.id" class="flex gap-2 pb-2 text-sm">
+            <button class="flex-1" :class="{ on: s.penalty === 2 }" x-on:click="penalty(s, 2)">+2</button>
+            <button class="flex-1" :class="{ on: s.penalty === 'dnf' }" x-on:click="penalty(s, 'dnf')">DNF</button>
+            <button class="flex-1" x-on:click="remove(s)">Supprimer</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </main>
+</body>
+</html>

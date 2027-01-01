@@ -13,6 +13,7 @@ const EXERCISES = [
   { name: 'Tractions lestées', param: 'Lest (kg)' },
   { name: 'Dips' },
   { name: 'Squats' },
+  { name: 'Squats lestés', param: 'Lest (kg)' },
   { name: 'Abdos' },
   { name: 'Gainage', seconds: true }
 ]
